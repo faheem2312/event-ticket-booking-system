@@ -2,6 +2,8 @@ import cors from 'cors';
 import express, { Request, Response } from 'express';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
+import { errorHandler } from './middleware/errorHandler';
+import { authRouter } from './routes/authRoutes';
 
 export const app = express();
 
@@ -19,3 +21,7 @@ app.get('/api/health', async (_req: Request, res: Response) => {
     res.status(503).json({ status: 'error', database: 'disconnected' });
   }
 });
+
+app.use('/api/auth', authRouter);
+
+app.use(errorHandler);
