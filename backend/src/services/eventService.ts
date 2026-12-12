@@ -201,6 +201,23 @@ export class EventService {
 
     await prisma.event.delete({ where: { id } });
   }
+
+  /**
+   * Adds seats to an existing event's available inventory.
+   */
+  async addSeats(id: string, seats: number): Promise<EventDto> {
+    const existing = await prisma.event.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundError('Event not found');
+    }
+
+    const updated = await prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
+
+    return toEventDto(updated);
+  }
 }
 
 export const eventService = new EventService();

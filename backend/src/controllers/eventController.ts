@@ -77,10 +77,31 @@ export async function updateEvent(req: Request, res: Response, next: NextFunctio
   }
 }
 
+const addSeatsSchema = z.object({
+  seats: z
+    .number({ invalid_type_error: 'Seats must be a whole number' })
+    .int('Seats must be a whole number')
+    .min(1, 'At least 1 seat must be added'),
+});
+
 export async function deleteEvent(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     await eventService.deleteEvent(String(req.params.id));
     res.status(200).json({ message: 'Event deleted' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function addEventSeats(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { seats } = addSeatsSchema.parse(req.body);
+    const event = await eventService.addSeats(String(req.params.id), seats);
+    res.status(200).json({ event });
   } catch (err) {
     next(err);
   }
