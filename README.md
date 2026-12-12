@@ -1,0 +1,155 @@
+# StagePass — Event Ticket Booking System
+
+A full-stack **Event Ticket Booking System** built using Test-Driven Development (TDD), clean layered architecture, PostgreSQL persistence, and a modern React + Tailwind CSS single-page application.
+
+---
+
+## Features
+
+### User Features
+- **Authentication:** Secure JWT registration & login (`bcryptjs` password hashing, role-locked signup).
+- **Upcoming Events Dashboard:** Chronological view of upcoming events with ticket pricing, seat availability indicators, and disabled booking states for sold-out or started events.
+- **Search & Filtering:** Filter events by name, venue, category (`concert`, `conference`, `sports`, `theatre`), date range, and price range.
+- **Atomic Ticket Booking:** Book 1 or more tickets inside a PostgreSQL transaction that prevents concurrent overselling and snapshots `totalPrice` at the time of booking.
+- **My Bookings & Cancellation:** View booking history with status (`CONFIRMED` / `CANCELLED`) and cancel eligible upcoming bookings to return seats to inventory.
+
+### Admin Features
+- **Admin Studio:** Role-protected dashboard (`ADMIN` only) to create, edit, and delete events with unique `eventCode` enforcement, plus `+ Seats` inventory replenishment.
+
+---
+
+## Tech Stack
+
+- **Backend:** Node.js, TypeScript, Express 5, Prisma ORM, PostgreSQL 17, Zod, JWT (`jsonwebtoken`), `bcryptjs`
+- **Testing:** Jest, `ts-jest`, Supertest (against an isolated `event_booking_test` PostgreSQL database)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, React Router, Lucide Icons
+
+---
+
+## Local Setup & Running Locally
+
+### Prerequisites
+- **Node.js** (LTS v20+) and **npm**
+- **PostgreSQL** (v15+) running on `localhost:5432`
+- **Git**
+
+### 1. Create PostgreSQL User & Databases
+Connect via `psql` as superuser (`postgres`):
+
+```sql
+CREATE USER app_user WITH PASSWORD 'postgres';
+CREATE DATABASE event_booking OWNER app_user;
+CREATE DATABASE event_booking_test OWNER app_user;
+GRANT ALL PRIVILEGES ON DATABASE event_booking TO app_user;
+GRANT ALL PRIVILEGES ON DATABASE event_booking_test TO app_user;
+ALTER USER app_user CREATEDB;
+```
+
+### 2. Configure Backend & Run Migrations
+```powershell
+cd backend
+npm install
+```
+
+Create `backend/.env` based on `.env.example`:
+
+```env
+DATABASE_URL="postgresql://app_user:postgres@localhost:5432/event_booking?schema=public"
+TEST_DATABASE_URL="postgresql://app_user:postgres@localhost:5432/event_booking_test?schema=public"
+JWT_SECRET="replace-with-a-long-random-secret"
+JWT_EXPIRES_IN="1d"
+PORT=4000
+CLIENT_ORIGIN="http://localhost:5173"
+```
+
+Run Prisma migrations and seed sample data:
+
+```powershell
+npx prisma generate
+npx prisma migrate deploy
+npm run seed
+```
+
+> **Seeded Accounts:**
+> - **Admin:** `admin@eventbooking.local` / `Admin@123456`
+> - **Demo User:** `demo@eventbooking.local` / `Demo@123456`
+
+Start the backend API server (`http://localhost:4000`):
+
+```powershell
+npm run dev
+```
+
+### 3. Configure & Start Frontend
+In a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser (Vite proxies `/api/*` requests to `http://localhost:4000`).
+
+---
+
+## Running Tests
+
+Ensure `event_booking_test` has migrations applied:
+
+```powershell
+cd backend
+$env:DATABASE_URL="postgresql://app_user:postgres@localhost:5432/event_booking_test?schema=public"
+npx prisma migrate deploy
+npm run test:coverage
+```
+
+See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 37/37 tests passing, 93.07% statement coverage**).
+
+---
+
+## API Overview
+
+| Method & Path | Access | Description |
+|---|---|---|
+| `GET /api/health` | Public | API & PostgreSQL health check |
+| `POST /api/auth/register` | Public | Register a new `USER` account |
+| `POST /api/auth/login` | Public | Authenticate & receive JWT |
+| `GET /api/auth/me` | Protected | Get authenticated user profile |
+| `GET /api/events` | Protected | List upcoming events (`?includePast=true` optional) |
+| `GET /api/events/search` | Protected | Search by `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice` |
+| `POST /api/events` | Admin | Create an event (unique `eventCode`) |
+| `PUT /api/events/:id` | Admin | Update event details |
+| `DELETE /api/events/:id` | Admin | Delete an event |
+| `POST /api/events/:id/book` | Protected | Book tickets (`{ "tickets": number }`) |
+| `POST /api/events/:id/add-seats` | Admin | Add seats (`{ "seats": number }`) |
+| `GET /api/bookings/me` | Protected | View logged-in user's bookings |
+| `POST /api/bookings/:id/cancel` | Owner | Cancel booking before event starts & return seats |
+
+---
+
+## Screenshots
+
+### Upcoming Events Dashboard & Search
+![Upcoming Events Search Hero](docs/screenshots/events-search-hero.png)
+
+### Event Cards & Availability States
+![Event Cards and Sold Out State](docs/screenshots/events-cards.png)
+
+### Admin Studio
+![Admin Studio Event Management](docs/screenshots/admin-studio.png)
+
+---
+
+## My AI Usage
+
+### AI Tools Used
+- **Antigravity (Google Gemini):** Used as an interactive pair-programming assistant throughout the kata, with full raw session logs preserved in `prompts/`.
+
+### How I Used AI
+- **Step-by-step TDD Planning & Guardrails:** Planned the architecture incrementally (PostgreSQL schema, layered `routes -> controllers -> services -> Prisma`, centralized error handling) and enforced a strict **Red -> Green** commit cadence for every backend module (`health`, `auth`, `events`, `bookings`).
+- **Test Generation & Edge Cases:** Co-designed integration tests in Jest + Supertest covering concurrent booking oversell protection, `totalPrice` historical snapshots, past-event guards, double-cancellation prevention, and role-based access control (`401`/`403`).
+- **Frontend Implementation & Verification:** Scaffolded the React + TypeScript + Tailwind SPA (`StagePass`), verified production builds (`tsc -b && vite build`), and ran live browser walkthroughs against the running Express + PostgreSQL backend to confirm zero console errors and capture screenshots.
+
+### Reflection on Workflow Impact
+Using AI inside a disciplined TDD workflow accelerated boilerplate setup (Prisma schema, Zod schemas, Tailwind component structure) while keeping business logic strictly verified by failing-first integration tests. Working gradually—reviewing each step, checking TypeScript diagnostics in VS Code, and committing Red and Green phases manually—kept full ownership and clarity over every design decision, especially around transactional concurrency (`updateMany` with `seatsAvailable >= tickets`) and security defaults (preventing client-supplied `ADMIN` role escalation on registration).
