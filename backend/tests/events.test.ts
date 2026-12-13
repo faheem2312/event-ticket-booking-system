@@ -263,6 +263,115 @@ describe('Events API (/api/events)', () => {
         .set('Authorization', `Bearer ${userToken}`);
       expect(badDate.status).toBe(400);
     });
+
+    it('supports filtering by city and venue together', async () => {
+      await prisma.event.createMany({
+        data: [
+          {
+            eventCode: 'CITY-1',
+            name: 'Opera Gala',
+            venue: 'Royal Opera House, Mumbai',
+            category: 'theatre',
+            eventDate: new Date(futureDate(6)),
+            ticketPrice: 90,
+            seatsAvailable: 40,
+          },
+          {
+            eventCode: 'CITY-2',
+            name: 'Garden Gig',
+            venue: 'Jio World Garden, Mumbai',
+            category: 'concert',
+            eventDate: new Date(futureDate(7)),
+            ticketPrice: 120,
+            seatsAvailable: 80,
+          },
+        ],
+      });
+
+      const res = await request(app)
+        .get('/api/events/search?city=Mumbai&venue=Opera')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.events).toHaveLength(1);
+      expect(res.body.events[0].eventCode).toBe('CITY-1');
+
+      const mismatch = await request(app)
+        .get('/api/events/search?city=Delhi&venue=Opera')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(mismatch.status).toBe(200);
+      expect(mismatch.body.events).toHaveLength(0);
+    });
+  });
+
+  describe('GET /api/events/suggestions', () => {
+    beforeEach(async () => {
+      await prisma.event.createMany({
+        data: [
+          {
+            eventCode: 'SUG-1',
+            name: 'Synth Night',
+            venue: 'Phoenix Arena, Pune',
+            category: 'concert',
+            eventDate: new Date(futureDate(5)),
+            ticketPrice: 100,
+            seatsAvailable: 50,
+          },
+          {
+            eventCode: 'SUG-2',
+            name: 'Indie Night',
+            venue: 'Phoenix Courtyard, Bengaluru',
+            category: 'concert',
+            eventDate: new Date(futureDate(7)),
+            ticketPrice: 110,
+            seatsAvailable: 30,
+          },
+          {
+            eventCode: 'SUG-3',
+            name: 'Opera Night',
+            venue: 'Royal Opera House, Mumbai',
+            category: 'theatre',
+            eventDate: new Date(futureDate(9)),
+            ticketPrice: 150,
+            seatsAvailable: 60,
+          },
+        ],
+      });
+    });
+
+    it('requires authentication (401)', async () => {
+      const res = await request(app).get('/api/events/suggestions?q=mum');
+      expect(res.status).toBe(401);
+    });
+
+    it('returns matching city and venue suggestions from typed prefix/substring', async () => {
+      const cityMatch = await request(app)
+        .get('/api/events/suggestions?q=mu')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(cityMatch.status).toBe(200);
+      expect(cityMatch.body.cities).toEqual(['Mumbai']);
+      expect(cityMatch.body.venues).toEqual(['Royal Opera House, Mumbai']);
+
+      const venueMatch = await request(app)
+        .get('/api/events/suggestions?q=phoe')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(venueMatch.status).toBe(200);
+      expect(venueMatch.body.venues).toEqual([
+        'Phoenix Arena, Pune',
+        'Phoenix Courtyard, Bengaluru',
+      ]);
+    });
+
+    it('scopes venue suggestions to the selected city', async () => {
+      const res = await request(app)
+        .get('/api/events/suggestions?city=Bengaluru&q=phoe')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.venues).toEqual(['Phoenix Courtyard, Bengaluru']);
+    });
   });
 
   describe('PUT /api/events/:id', () => {
