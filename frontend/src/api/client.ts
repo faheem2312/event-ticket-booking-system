@@ -7,7 +7,7 @@ import {
   User,
 } from '../types';
 
-const TOKEN_STORAGE_KEY = 'stagepass_jwt_token';
+const TOKEN_STORAGE_KEY = 'vita_jwt_token';
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);

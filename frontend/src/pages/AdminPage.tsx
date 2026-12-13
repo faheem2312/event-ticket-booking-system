@@ -1,10 +1,10 @@
 import { Armchair, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
 import { AddSeatsModal } from '../components/AddSeatsModal';
 import { EventFormModal } from '../components/EventFormModal';
 import { EventItem, EventPayload } from '../types';
-import { formatCurrency, formatEventDate } from '../utils/format';
+import { formatCurrency, formatEventDate, isEventStarted } from '../utils/format';
 
 export function AdminPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -13,6 +13,7 @@ export function AdminPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [seatsEvent, setSeatsEvent] = useState<EventItem | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -31,6 +32,13 @@ export function AdminPage() {
     loadEvents();
   }, [loadEvents]);
 
+  const stats = useMemo(() => {
+    const upcoming = events.filter((e) => !isEventStarted(e.eventDate)).length;
+    const totalSeats = events.reduce((acc, e) => acc + e.seatsAvailable, 0);
+    const soldOut = events.filter((e) => e.seatsAvailable === 0).length;
+    return { total: events.length, upcoming, totalSeats, soldOut };
+  }, [events]);
+
   async function handleCreate(payload: EventPayload) {
     await api.createEvent(payload);
     await loadEvents();
@@ -42,11 +50,11 @@ export function AdminPage() {
     await loadEvents();
   }
 
-  async function handleDelete(event: EventItem) {
-    if (!window.confirm(`Delete "${event.name}" (${event.eventCode})?`)) return;
+  async function handleDelete(eventId: string) {
     setError(null);
     try {
-      await api.deleteEvent(event.id);
+      await api.deleteEvent(eventId);
+      setConfirmDeleteId(null);
       await loadEvents();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete event');
@@ -60,10 +68,10 @@ export function AdminPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-white">Admin Studio</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-[#A3A3A3]">
             Create, edit, delete events, and replenish available seats.
           </p>
         </div>
@@ -71,23 +79,43 @@ export function AdminPage() {
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-2 self-start rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500"
+          className="inline-flex items-center gap-2 self-start rounded-xl bg-[#C6F135] px-4 py-2.5 text-sm font-extrabold text-[#101010] shadow-md shadow-[#C6F135]/20 hover:bg-[#d4f755]"
         >
           <Plus className="h-4 w-4" />
           Add Event
         </button>
       </div>
 
+      {/* KPI Strip */}
+      <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#2C2C2C] bg-[#202020] p-4 shadow-md">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Total Events</p>
+          <p className="mt-1 text-2xl font-extrabold text-white">{stats.total}</p>
+        </div>
+        <div className="rounded-2xl border border-[#2C2C2C] bg-[#202020] p-4 shadow-md">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Upcoming</p>
+          <p className="mt-1 text-2xl font-extrabold text-[#22C55E]">{stats.upcoming}</p>
+        </div>
+        <div className="rounded-2xl border border-[#2C2C2C] bg-[#202020] p-4 shadow-md">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Available Seats</p>
+          <p className="mt-1 text-2xl font-extrabold text-[#C6F135]">{stats.totalSeats}</p>
+        </div>
+        <div className="rounded-2xl border border-[#2C2C2C] bg-[#202020] p-4 shadow-md">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">Sold Out</p>
+          <p className="mt-1 text-2xl font-extrabold text-red-400">{stats.soldOut}</p>
+        </div>
+      </section>
+
       {error && (
-        <div className="mb-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="mb-6 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-300">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/75 shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-[#2C2C2C] bg-[#202020] shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-[#2C2C2C] bg-[#161616] text-xs uppercase tracking-wider text-[#A3A3A3]">
               <tr>
                 <th className="px-4 py-3.5">Code</th>
                 <th className="px-4 py-3.5">Event</th>
@@ -98,40 +126,40 @@ export function AdminPage() {
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-[#2A2A2A]">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-10 text-center text-[#A3A3A3]">
                     Loading events...
                   </td>
                 </tr>
               ) : events.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-10 text-center text-[#A3A3A3]">
                     No events found. Click &ldquo;Add Event&rdquo; to create your first event.
                   </td>
                 </tr>
               ) : (
                 events.map((event) => (
-                  <tr key={event.id} className="hover:bg-slate-800/40">
-                    <td className="px-4 py-3.5 font-mono text-xs font-semibold text-indigo-300">
+                  <tr key={event.id} className="hover:bg-[#262626]">
+                    <td className="px-4 py-3.5 font-mono text-xs font-bold text-[#C6F135]">
                       {event.eventCode}
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="font-semibold text-white">{event.name}</p>
-                      <p className="text-xs text-slate-400">{event.venue}</p>
+                      <p className="font-bold text-white">{event.name}</p>
+                      <p className="text-xs text-[#A3A3A3]">{event.venue}</p>
                     </td>
-                    <td className="px-4 py-3.5 capitalize text-slate-300">{event.category}</td>
-                    <td className="px-4 py-3.5 text-slate-300">{formatEventDate(event.eventDate)}</td>
-                    <td className="px-4 py-3.5 font-semibold text-white">
+                    <td className="px-4 py-3.5 capitalize text-[#A3A3A3]">{event.category}</td>
+                    <td className="px-4 py-3.5 text-[#A3A3A3]">{formatEventDate(event.eventDate)}</td>
+                    <td className="px-4 py-3.5 font-bold text-white">
                       {formatCurrency(event.ticketPrice)}
                     </td>
                     <td className="px-4 py-3.5">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                           event.seatsAvailable === 0
-                            ? 'bg-rose-500/20 text-rose-300'
-                            : 'bg-emerald-500/15 text-emerald-300'
+                            ? 'bg-red-500/20 text-red-300'
+                            : 'bg-[#22C55E]/20 text-[#22C55E]'
                         }`}
                       >
                         {event.seatsAvailable}
@@ -142,7 +170,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => setSeatsEvent(event)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#22C55E]/40 bg-[#22C55E]/15 px-2.5 py-1.5 text-xs font-bold text-[#22C55E] hover:bg-[#22C55E]/25"
                         >
                           <Armchair className="h-3.5 w-3.5" />
                           + Seats
@@ -150,19 +178,38 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => setEditingEvent(event)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#363636] bg-[#161616] px-2.5 py-1.5 text-xs font-semibold text-white hover:border-[#C6F135]/60"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(event)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Delete
-                        </button>
+                        {confirmDeleteId === event.id ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(event.id)}
+                              className="rounded-lg bg-red-500 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-red-600"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="rounded-lg border border-[#363636] bg-[#161616] px-2 py-1.5 text-xs font-semibold text-[#A3A3A3] hover:text-white"
+                            >
+                              No
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(event.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-500/35 bg-red-500/10 px-2.5 py-1.5 text-xs font-bold text-red-300 hover:bg-red-500/20"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

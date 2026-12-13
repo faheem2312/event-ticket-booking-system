@@ -13,7 +13,7 @@ function ProtectedRoute({ children, adminOnly = false }: { children: ReactNode; 
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#101010] text-sm text-[#A3A3A3]">
         Loading session...
       </div>
     );
@@ -46,7 +46,7 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-slate-950 text-slate-100">
+        <div className="min-h-screen bg-[#101010] text-white">
           <Routes>
             <Route
               path="/login"

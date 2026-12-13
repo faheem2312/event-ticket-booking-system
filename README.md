@@ -1,20 +1,20 @@
-# StagePass — Event Ticket Booking System
+# Vita — Event Ticket Booking System
 
-A full-stack **Event Ticket Booking System** built using Test-Driven Development (TDD), clean layered architecture, PostgreSQL persistence, and a modern React + Tailwind CSS single-page application.
+A full-stack **Event Ticket Booking System** (**Vita**) built using Test-Driven Development (TDD), clean layered architecture, PostgreSQL persistence, and a high-contrast React + Tailwind CSS single-page application.
 
 ---
 
 ## Features
 
 ### User Features
-- **Authentication:** Secure JWT registration & login (`bcryptjs` password hashing, role-locked signup).
-- **Upcoming Events Dashboard:** Chronological view of upcoming events with ticket pricing, seat availability indicators, and disabled booking states for sold-out or started events.
-- **Search & Filtering:** Filter events by name, venue, category (`concert`, `conference`, `sports`, `theatre`), date range, and price range.
-- **Atomic Ticket Booking:** Book 1 or more tickets inside a PostgreSQL transaction that prevents concurrent overselling and snapshots `totalPrice` at the time of booking.
-- **My Bookings & Cancellation:** View booking history with status (`CONFIRMED` / `CANCELLED`) and cancel eligible upcoming bookings to return seats to inventory.
+- **Authentication:** Secure JWT registration & login (`bcryptjs` password hashing, role-locked signup, and quick demo credential autofill).
+- **Upcoming Events Discovery:** Featured Drop spotlight, chronological event cards with date chips, `FAST FILLING` / `SOLD OUT` / `STARTED` indicators, and client-side sorting.
+- **Search & Quick Filtering:** Instant category quick-filter chips (`All Events`, `Concerts`, `Conferences`, `Sports`, `Theatre`) plus search by name, venue, date range, and price range.
+- **Atomic Ticket Booking:** Quick ticket quantity presets (`1`, `2`, `4`, `6`) and stepper inside a PostgreSQL transaction that prevents concurrent overselling and snapshots `totalPrice` at the time of booking.
+- **My Bookings & Cancellation:** Digital perforated e-ticket passes with `CONFIRMED` / `CANCELLED` status and two-step inline cancellation for eligible upcoming bookings to return seats to inventory.
 
 ### Admin Features
-- **Admin Studio:** Role-protected dashboard (`ADMIN` only) to create, edit, and delete events with unique `eventCode` enforcement, plus `+ Seats` inventory replenishment.
+- **Admin Studio:** Role-protected dashboard (`ADMIN` only) with summary KPI cards (`Total Events`, `Upcoming`, `Available Seats`, `Sold Out`), event create/edit/delete with unique `eventCode` enforcement, and `+ Seats` inventory replenishment.
 
 ---
 
@@ -149,7 +149,7 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites,
 ### How I Used AI
 - **Step-by-step TDD Planning & Guardrails:** Planned the architecture incrementally (PostgreSQL schema, layered `routes -> controllers -> services -> Prisma`, centralized error handling) and enforced a strict **Red -> Green** commit cadence for every backend module (`health`, `auth`, `events`, `bookings`).
 - **Test Generation & Edge Cases:** Co-designed integration tests in Jest + Supertest covering concurrent booking oversell protection, `totalPrice` historical snapshots, past-event guards, double-cancellation prevention, and role-based access control (`401`/`403`).
-- **Frontend Implementation & Verification:** Scaffolded the React + TypeScript + Tailwind SPA (`StagePass`), verified production builds (`tsc -b && vite build`), and ran live browser walkthroughs against the running Express + PostgreSQL backend to confirm zero console errors and capture screenshots.
+- **Frontend Implementation & Verification:** Scaffolded and iteratively refined the React + TypeScript + Tailwind SPA (`Vita` — Black & Neon Lime entertainment theme), verified production builds (`tsc -b && vite build`), and ran live browser walkthroughs against the running Express + PostgreSQL backend to confirm zero console errors and capture screenshots.
 
 ### Reflection on Workflow Impact
 Using AI inside a disciplined TDD workflow accelerated boilerplate setup (Prisma schema, Zod schemas, Tailwind component structure) while keeping business logic strictly verified by failing-first integration tests. Working gradually—reviewing each step, checking TypeScript diagnostics in VS Code, and committing Red and Green phases manually—kept full ownership and clarity over every design decision, especially around transactional concurrency (`updateMany` with `seatsAvailable >= tickets`) and security defaults (preventing client-supplied `ADMIN` role escalation on registration).
