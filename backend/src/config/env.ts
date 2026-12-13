@@ -14,7 +14,7 @@ function requireEnv(name: string, fallback?: string): string {
 const rawClientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
 const clientOrigins = rawClientOrigin
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 export const env = {

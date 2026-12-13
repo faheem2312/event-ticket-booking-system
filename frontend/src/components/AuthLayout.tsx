@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { VitaLogoMark } from './VitaLogoMark';
 
 interface AuthLayoutProps {
@@ -13,10 +13,14 @@ interface AuthLayoutProps {
  */
 export function AuthLayout({ titlePrefix, subtitle, children }: AuthLayoutProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    if (video.readyState >= 2) {
+      setVideoReady(true);
+    }
     video.muted = true;
     video.defaultMuted = true;
     video.play().catch(() => {});
@@ -32,9 +36,11 @@ export function AuthLayout({ titlePrefix, subtitle, children }: AuthLayoutProps)
         muted
         playsInline
         preload="auto"
-        poster="/images/events/concert-synthwave.jpg"
+        onLoadedData={() => setVideoReady(true)}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover brightness-105 contrast-105 saturate-125"
+        className={`pointer-events-none absolute inset-0 h-full w-full object-cover brightness-105 contrast-105 saturate-125 transition-opacity duration-500 ${
+          videoReady ? 'opacity-100' : 'opacity-0'
+        }`}
       >
         <source src="/videos/concert-bg.mp4" type="video/mp4" />
       </video>

@@ -4,12 +4,24 @@ A full-stack **Event Ticket Booking System** (**Vita**) built using Test-Driven 
 
 ---
 
+## Live Demo
+
+- **Frontend (Vercel):** https://vita-event-booking.vercel.app
+- **Backend API Health (Render Docker):** https://vita-api-y9ko.onrender.com/api/health
+- **Demo Accounts:**
+  - **User:** `demo@eventbooking.local` / `Demo@123456`
+  - **Admin:** `admin@eventbooking.local` / `Admin@123456`
+
+*(Note: The backend runs on Render's free tier, so the first request after 15 minutes of inactivity may take ~30–50 seconds to cold-start.)*
+
+---
+
 ## Features
 
 ### User Features
-- **Authentication:** Secure JWT registration & login (`bcryptjs` password hashing, role-locked signup, and quick demo credential autofill).
-- **Upcoming Events Discovery:** Featured Drop spotlight, chronological event cards with date chips, `FAST FILLING` / `SOLD OUT` / `STARTED` indicators, and client-side sorting.
-- **Search & Smart Autocomplete:** Instant category quick-filter chips (`All Events`, `Concerts`, `Conferences`, `Sports`, `Theatre`), live PostgreSQL `pg_trgm` **City** & **Venue** autocomplete dropdowns (city-scoped venue suggestions), plus name, date range, and price range filters.
+- **Authentication:** Secure JWT registration & login (`bcryptjs` password hashing, role-locked signup, and quick demo credential autofill) over a 1080p concert video backdrop.
+- **Upcoming Events Discovery:** Featured Event spotlight, 16 seeded shows across top 10 Indian metro cities with custom posters, date chips, `FAST FILLING` / `SOLD OUT` / `STARTED` indicators, and client-side sorting.
+- **Search & Smart Autocomplete:** Instant category quick-filter chips (`All Events`, `Concerts`, `Conferences`, `Sports`, `Theatre`), live PostgreSQL `pg_trgm` **Search events**, **City**, & **Venue** autocomplete dropdowns, plus date range and price range filters.
 - **Atomic Ticket Booking:** Quick ticket quantity presets (`1`, `2`, `4`, `6`) and stepper inside a PostgreSQL transaction that prevents concurrent overselling and snapshots `totalPrice` at the time of booking.
 - **My Bookings & Cancellation:** Digital perforated e-ticket passes with `CONFIRMED` / `CANCELLED` status and two-step inline cancellation for eligible upcoming bookings to return seats to inventory.
 
