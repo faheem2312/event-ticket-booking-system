@@ -11,10 +11,17 @@ function requireEnv(name: string, fallback?: string): string {
   return value;
 }
 
+const rawClientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
+const clientOrigins = rawClientOrigin
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 export const env = {
   port: Number(process.env.PORT ?? 4000),
   databaseUrl: requireEnv('DATABASE_URL'),
   jwtSecret: requireEnv('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
-  clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
+  clientOrigin: rawClientOrigin,
+  clientOrigins,
 };

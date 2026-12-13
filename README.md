@@ -104,7 +104,7 @@ npx prisma migrate deploy
 npm run test:coverage
 ```
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 43/43 tests passing, 92.74% statement coverage**).
+See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 43/43 tests passing, 92.8% statement coverage**).
 
 ---
 
@@ -118,7 +118,7 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites,
 | `GET /api/auth/me` | Protected | Get authenticated user profile |
 | `GET /api/events` | Protected | List upcoming events (`?includePast=true` optional) |
 | `GET /api/events/search` | Protected | Search by `name`, `city`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice` |
-| `GET /api/events/suggestions` | Protected | Live PostgreSQL `pg_trgm` city & venue autocomplete (`?q=...&city=...`) |
+| `GET /api/events/suggestions` | Protected | Live PostgreSQL `pg_trgm` city, venue & event name autocomplete (`?q=...&city=...`) |
 | `POST /api/events` | Admin | Create an event (unique `eventCode`) |
 | `PUT /api/events/:id` | Admin | Update event details |
 | `DELETE /api/events/:id` | Admin | Delete an event |
@@ -126,6 +126,27 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites,
 | `POST /api/events/:id/add-seats` | Admin | Add seats (`{ "seats": number }`) |
 | `GET /api/bookings/me` | Protected | View logged-in user's bookings |
 | `POST /api/bookings/:id/cancel` | Owner | Cancel booking before event starts & return seats |
+
+---
+
+## Docker & Cloud Deployment
+
+### Local Docker Compose (Backend + PostgreSQL 17)
+
+```powershell
+docker compose up --build -d
+```
+
+The backend container (`backend/Dockerfile`) automatically runs `prisma migrate deploy`, optionally seeds sample data when `SEED_ON_BOOT=true`, and exposes `http://localhost:4000/api/health`.
+
+### Cloud Deployment (Render Docker + Vercel Frontend)
+
+1. **Backend + PostgreSQL (`Render`):**
+   - Create a Blueprint or Docker Web Service using [render.yaml](./render.yaml) and [backend/Dockerfile](./backend/Dockerfile).
+   - Once the frontend URL is ready, set `CLIENT_ORIGIN` on `vita-api` to your deployed frontend URL (comma-separated for multiple origins).
+2. **Frontend (`Vercel`):**
+   - Import the repo with **Root Directory** set to `frontend` ([vercel.json](./frontend/vercel.json) handles SPA route rewrites).
+   - Set environment variable `VITE_API_URL` to your deployed backend URL (for example `https://vita-api.onrender.com`, without `/api`).
 
 ---
 

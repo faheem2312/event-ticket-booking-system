@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: vita-postgres
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: event_booking
+    ports:
+      - '5432:5432'
+    volumes:
+      - vita_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app_user -d event_booking']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vita-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://app_user:postgres@postgres:5432/event_booking?schema=public
+      JWT_SECRET: ${JWT_SECRET:-replace-with-strong-local-secret}
+      JWT_EXPIRES_IN: 1d
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:5173}
+      SEED_ON_BOOT: 'true'
+    ports:
+      - '4000:4000'
+    restart: unless-stopped
+
+volumes:
+  vita_pg_data:

@@ -9,7 +9,11 @@ import { eventRouter } from './routes/eventRoutes';
 
 export const app = express();
 
-app.use(cors({ origin: env.clientOrigin }));
+app.use(
+  cors({
+    origin: env.clientOrigins.length <= 1 ? env.clientOrigins[0] : env.clientOrigins,
+  }),
+);
 app.use(express.json());
 
 /**
