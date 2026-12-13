@@ -129,7 +129,7 @@ export function BookingModal({ event, onClose, onConfirm }: BookingModalProps) {
               <span>
                 Tickets ({tickets} × {formatCurrency(event.ticketPrice)})
               </span>
-              <span className="font-semibold text-white">{formatCurrency(totalPrice)}</span>
+              <span className="price font-semibold text-white">{formatCurrency(totalPrice)}</span>
             </div>
             <div className="flex items-center justify-between text-[#A3A3A3]">
               <span>Convenience Fee</span>
@@ -137,7 +137,7 @@ export function BookingModal({ event, onClose, onConfirm }: BookingModalProps) {
             </div>
             <div className="flex items-center justify-between border-t border-[#2C2C2C] pt-2.5">
               <span className="font-bold text-white">Amount Payable</span>
-              <span className="text-xl font-extrabold text-[#C6F135]">
+              <span className="price font-heading text-2xl font-extrabold text-[#C6F135]">
                 {formatCurrency(totalPrice)}
               </span>
             </div>

@@ -39,6 +39,31 @@ const QUICK_CATEGORIES = [
 
 type SortOption = 'date-asc' | 'price-asc' | 'price-desc' | 'seats-desc';
 
+const CATEGORY_TAGLINES: Record<string, string> = {
+  concert: 'An unforgettable night of live music, energy, and immersive stage visuals.',
+  conference: 'Keynotes, live demos, and deep-dive conversations with industry builders.',
+  sports: 'High-stakes stadium action, electric crowd atmosphere, and championship moments.',
+  theatre: 'Live stage craft, storytelling, and unforgettable performances up close.',
+};
+
+const CATEGORY_PROMO_HEADLINES: Record<string, string> = {
+  concert: 'Feel the Music.',
+  conference: 'Build the Future.',
+  sports: 'Feel the Roar.',
+  theatre: 'Own the Stage.',
+};
+
+function getSpotlightPromoHeadline(event: EventItem): string {
+  return CATEGORY_PROMO_HEADLINES[event.category.toLowerCase()] ?? 'Feel the Moment.';
+}
+
+function getSpotlightTagline(event: EventItem): string {
+  return (
+    CATEGORY_TAGLINES[event.category.toLowerCase()] ??
+    'Discover live experiences crafted to bring people together.'
+  );
+}
+
 export function EventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
@@ -69,7 +94,6 @@ export function EventsPage() {
     runFetch(INITIAL_FILTERS);
   }, [runFetch]);
 
-  // Debounced live city autocomplete from PostgreSQL pg_trgm endpoint
   useEffect(() => {
     const timer = setTimeout(() => {
       api
@@ -80,7 +104,6 @@ export function EventsPage() {
     return () => clearTimeout(timer);
   }, [filters.city]);
 
-  // Debounced live venue autocomplete, scoped by selected city when provided
   useEffect(() => {
     const timer = setTimeout(() => {
       api
@@ -144,69 +167,94 @@ export function EventsPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <section className="mb-7 rounded-3xl border border-[#2C2C2C] bg-[#202020] shadow-xl">
-        {spotlightEvent && (
-          <div className="relative overflow-hidden rounded-t-3xl border-b border-[#2C2C2C] bg-[#141414] px-6 py-7 sm:px-8">
-            <img
-              src={resolveEventImage(spotlightEvent)}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101010] via-[#101010]/90 to-[#182208]/75" />
+      {/* Immersive Cinematic Hero Poster */}
+      {spotlightEvent && (
+        <section className="relative mb-8 min-h-[272px] overflow-hidden rounded-[24px] border border-[#303030] bg-[#161616] shadow-2xl shadow-black/60">
+          <img
+            src={resolveEventImage(spotlightEvent)}
+            alt={spotlightEvent.name}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70"
+          />
+          {/* Layered depth overlays: dark readability on left, subtle lime accent on right */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101010]/95 via-[#101010]/70 to-[#101010]/35" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101010]/85 via-transparent to-[#101010]/35" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_88%_35%,rgba(198,241,53,0.16),transparent_48%)]" />
 
-            <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-              <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C6F135]/30 bg-[#C6F135]/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#C6F135]">
+          <div className="relative grid min-h-[272px] grid-cols-1 gap-6 p-6 sm:p-10 lg:grid-cols-[65fr_35fr] lg:items-end lg:gap-8 lg:p-11">
+            {/* 65%: Event Story, Title & Metadata Chips */}
+            <div className="flex flex-col justify-between space-y-5">
+              <div className="space-y-2.5">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#C6F135] backdrop-blur-md">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Featured Drop
+                  Featured Event
                 </span>
-                <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+
+                <p className="featured-event-title text-2xl text-[#C6F135] sm:text-3xl">
+                  {getSpotlightPromoHeadline(spotlightEvent)}
+                </p>
+
+                <h1 className="font-heading text-[32px] font-extrabold leading-[1.08] text-white sm:text-[38px] lg:text-[40px]">
                   {spotlightEvent.name}
                 </h1>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[#A3A3A3]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays className="h-4 w-4 text-[#C6F135]" />
-                    {formatEventDate(spotlightEvent.eventDate)}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-[#C6F135]" />
-                    {spotlightEvent.venue}
-                  </span>
-                  <span className="font-bold text-[#22C55E]">
-                    {spotlightEvent.seatsAvailable} seats left
-                  </span>
-                </div>
+
+                <p className="max-w-xl text-[15px] leading-relaxed text-zinc-200/90">
+                  {getSpotlightTagline(spotlightEvent)}
+                </p>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="text-left lg:text-right">
-                  <p className="text-xs uppercase tracking-wider text-[#A3A3A3]">Tickets from</p>
-                  <p className="text-2xl font-extrabold text-white">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-[13px] font-medium text-zinc-100 backdrop-blur-md tabular-nums">
+                  <CalendarDays className="h-4 w-4 text-[#C6F135]" />
+                  {formatEventDate(spotlightEvent.eventDate)}
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-[13px] font-medium text-zinc-100 backdrop-blur-md">
+                  <MapPin className="h-4 w-4 text-[#C6F135]" />
+                  {spotlightEvent.venue}
+                </span>
+              </div>
+            </div>
+
+            {/* 35%: Unified Pricing, Availability & Booking CTA */}
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-black/55 p-5 backdrop-blur-md lg:p-6">
+              <div className="flex flex-wrap items-end justify-between gap-3 lg:flex-col lg:items-start lg:gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#A3A3A3]">
+                    Starting from
+                  </p>
+                  <p className="price mt-1 font-heading text-[34px] font-extrabold leading-none text-white sm:text-[38px]">
                     {formatCurrency(spotlightEvent.ticketPrice)}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedEvent(spotlightEvent)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#C6F135] px-5 py-3 text-sm font-extrabold text-[#101010] shadow-lg shadow-[#C6F135]/20 transition hover:bg-[#d4f755]"
-                >
-                  <Ticket className="h-4 w-4" />
-                  Book Now
-                </button>
+
+                <p className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#22C55E] tabular-nums">
+                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
+                  {spotlightEvent.seatsAvailable} seats available
+                </p>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedEvent(spotlightEvent)}
+                className="inline-flex h-[58px] w-full items-center justify-center gap-2 rounded-xl bg-[#C6F135] px-6 text-[15px] font-[650] text-[#101010] shadow-lg shadow-[#C6F135]/20 transition hover:bg-[#d4f755] active:scale-[0.99]"
+              >
+                <Ticket className="h-5 w-5" />
+                Book Tickets
+              </button>
             </div>
           </div>
-        )}
+        </section>
+      )}
 
-        <form onSubmit={handleSearch} className="space-y-4 p-5 sm:p-6">
+      {/* Search & Discovery Controls */}
+      <section className="mb-10 rounded-3xl border border-[#303030] bg-[#202020] p-5 shadow-xl shadow-black/40 sm:p-6">
+        <form onSubmit={handleSearch} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
             <input
               type="text"
               placeholder="Search events by name..."
               value={filters.name ?? ''}
               onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
-              className="rounded-xl border border-[#323232] bg-[#101010] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6B6B6B] focus:border-[#C6F135] focus:outline-none"
+              className="h-[44px] rounded-xl border border-[#303030] bg-[#141414] px-3.5 text-sm text-white placeholder:text-[#737373] transition focus:border-[#C6F135] focus:bg-[#101010] focus:outline-none"
             />
 
             <AutocompleteInput
@@ -237,7 +285,7 @@ export function EventsPage() {
                 aria-label="Sort events"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="w-full rounded-xl border border-[#323232] bg-[#101010] py-2.5 pl-10 pr-3 text-sm font-semibold text-white focus:border-[#C6F135] focus:outline-none"
+                className="h-[44px] w-full rounded-xl border border-[#303030] bg-[#141414] py-2.5 pl-10 pr-3 text-sm font-semibold text-white transition focus:border-[#C6F135] focus:bg-[#101010] focus:outline-none"
               >
                 <option value="date-asc">Sort: Soonest First</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -249,7 +297,7 @@ export function EventsPage() {
             <div className="flex items-center gap-2">
               <button
                 type="submit"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#C6F135] px-4 py-2.5 text-sm font-extrabold text-[#101010] transition hover:bg-[#d4f755]"
+                className="inline-flex h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#C6F135] px-4 text-[15px] font-[650] text-[#101010] transition hover:bg-[#d4f755]"
               >
                 <Search className="h-4 w-4" />
                 Search
@@ -257,11 +305,12 @@ export function EventsPage() {
               <button
                 type="button"
                 onClick={() => setShowAdvanced((s) => !s)}
+                aria-expanded={showAdvanced}
                 title="Date and price range filters"
-                className={`rounded-xl border px-3 py-2.5 text-sm transition ${
+                className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl border text-sm transition ${
                   showAdvanced
                     ? 'border-[#C6F135] bg-[#C6F135]/15 text-[#C6F135]'
-                    : 'border-[#323232] bg-[#101010] text-[#A3A3A3] hover:text-white'
+                    : 'border-[#303030] bg-[#141414] text-[#A3A3A3] hover:border-[#454545] hover:text-white'
                 }`}
               >
                 <SlidersHorizontal className="h-4 w-4" />
@@ -270,7 +319,7 @@ export function EventsPage() {
                 type="button"
                 onClick={handleReset}
                 title="Reset filters"
-                className="rounded-xl border border-[#323232] bg-[#101010] px-3 py-2.5 text-sm text-[#A3A3A3] hover:text-white"
+                className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl border border-[#303030] bg-[#141414] text-sm text-[#A3A3A3] transition hover:border-[#454545] hover:text-white"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
@@ -278,7 +327,7 @@ export function EventsPage() {
           </div>
 
           {showAdvanced && (
-            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#2C2C2C] bg-[#161616] p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#303030] bg-[#141414] p-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                   From Date
@@ -287,7 +336,7 @@ export function EventsPage() {
                   type="date"
                   value={filters.startDate ?? ''}
                   onChange={(e) => setFilters((f) => ({ ...f, startDate: e.target.value }))}
-                  className="mt-1 w-full rounded-xl border border-[#323232] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#C6F135] focus:outline-none"
+                  className="mt-1.5 h-[42px] w-full rounded-xl border border-[#303030] bg-[#101010] px-3 text-sm text-white focus:border-[#C6F135] focus:outline-none"
                 />
               </div>
               <div>
@@ -298,7 +347,7 @@ export function EventsPage() {
                   type="date"
                   value={filters.endDate ?? ''}
                   onChange={(e) => setFilters((f) => ({ ...f, endDate: e.target.value }))}
-                  className="mt-1 w-full rounded-xl border border-[#323232] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#C6F135] focus:outline-none"
+                  className="mt-1.5 h-[42px] w-full rounded-xl border border-[#303030] bg-[#101010] px-3 text-sm text-white focus:border-[#C6F135] focus:outline-none"
                 />
               </div>
               <div>
@@ -311,7 +360,7 @@ export function EventsPage() {
                   placeholder="0"
                   value={filters.minPrice ?? ''}
                   onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
-                  className="mt-1 w-full rounded-xl border border-[#323232] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#C6F135] focus:outline-none"
+                  className="mt-1.5 h-[42px] w-full rounded-xl border border-[#303030] bg-[#101010] px-3 text-sm text-white focus:border-[#C6F135] focus:outline-none"
                 />
               </div>
               <div>
@@ -324,13 +373,13 @@ export function EventsPage() {
                   placeholder="5000"
                   value={filters.maxPrice ?? ''}
                   onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
-                  className="mt-1 w-full rounded-xl border border-[#323232] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#C6F135] focus:outline-none"
+                  className="mt-1.5 h-[42px] w-full rounded-xl border border-[#303030] bg-[#101010] px-3 text-sm text-white focus:border-[#C6F135] focus:outline-none"
                 />
               </div>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2C2C2C] pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2E2E2E] pt-3.5">
             <div className="flex flex-wrap items-center gap-2">
               {QUICK_CATEGORIES.map((cat) => {
                 const active = (filters.category ?? '') === cat.value;
@@ -339,10 +388,10 @@ export function EventsPage() {
                     key={cat.label}
                     type="button"
                     onClick={() => handleCategoryChip(cat.value)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                       active
-                        ? 'bg-[#C6F135] text-[#101010]'
-                        : 'border border-[#323232] bg-[#161616] text-[#A3A3A3] hover:border-[#C6F135]/60 hover:text-white'
+                        ? 'border-[#C6F135]/50 bg-[#C6F135]/15 text-[#C6F135]'
+                        : 'border-[#303030] bg-[#141414] text-[#A3A3A3] hover:border-[#454545] hover:text-white'
                     }`}
                   >
                     {cat.label}
@@ -380,12 +429,21 @@ export function EventsPage() {
         </div>
       )}
 
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-heading text-[24px] font-bold text-white sm:text-[28px]">
+          Upcoming Experiences
+        </h2>
+        <p className="featured-event-title text-base text-[#C6F135]">
+          Discover. Experience. Repeat.
+        </p>
+      </div>
+
       {loading ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-80 animate-pulse rounded-2xl border border-[#2C2C2C] bg-[#202020]"
+              className="h-80 animate-pulse rounded-2xl border border-[#303030] bg-[#202020]"
             />
           ))}
         </div>

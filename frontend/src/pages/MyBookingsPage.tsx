@@ -47,8 +47,10 @@ export function MyBookingsPage() {
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">My Bookings</h1>
-          <p className="mt-1 text-sm text-[#A3A3A3]">
+          <h1 className="font-heading text-[26px] font-bold text-white sm:text-[28px]">
+            My Bookings
+          </h1>
+          <p className="mt-1 text-[15px] text-[#A3A3A3]">
             Your digital Vita passes and booking history. Eligible tickets can be cancelled before start time.
           </p>
         </div>
@@ -108,22 +110,22 @@ export function MyBookingsPage() {
                       {booking.status}
                     </span>
                     {event && (
-                      <span className="rounded-md border border-[#323232] bg-[#101010] px-2 py-0.5 font-mono text-xs font-semibold text-[#C6F135]">
+                      <span className="booking-number rounded-md border border-[#323232] bg-[#101010] px-2 py-0.5 font-mono text-xs font-semibold text-[#C6F135]">
                         {event.eventCode}
                       </span>
                     )}
-                    <span className="text-xs text-[#A3A3A3]">
+                    <span className="text-[13px] text-[#A3A3A3] tabular-nums">
                       Booked {formatEventDate(booking.bookedAt)}
                     </span>
                   </div>
 
-                  <h2 className="mt-2.5 text-xl font-extrabold text-white">
+                  <h2 className="mt-2.5 font-heading text-[21px] font-bold text-white">
                     {event?.name ?? 'Event Unavailable'}
                   </h2>
 
                   {event && (
-                    <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#A3A3A3]">
-                      <span className="inline-flex items-center gap-1.5">
+                    <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-[#A3A3A3]">
+                      <span className="inline-flex items-center gap-1.5 tabular-nums">
                         <CalendarDays className="h-4 w-4 text-[#C6F135]" />
                         {formatEventDate(event.eventDate)}
                       </span>
@@ -140,10 +142,10 @@ export function MyBookingsPage() {
                   <div className="flex items-center gap-3 sm:w-full sm:justify-between">
                     <QrCode className="hidden h-9 w-9 text-[#A3A3A3] sm:block" />
                     <div className="text-left sm:text-right">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
+                      <p className="booking-number text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
                         {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''}
                       </p>
-                      <p className="text-xl font-extrabold text-[#C6F135]">
+                      <p className="price font-heading text-2xl font-extrabold text-[#C6F135]">
                         {formatCurrency(booking.totalPrice)}
                       </p>
                     </div>

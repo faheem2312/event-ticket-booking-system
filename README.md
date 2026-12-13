@@ -140,6 +140,9 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites,
 ### Admin Studio
 ![Admin Studio Event Management](docs/screenshots/admin-studio.png)
 
+### Mobile Responsive View
+![Vita Mobile Responsive View](docs/screenshots/mobile-view.png)
+
 ---
 
 ## My AI Usage

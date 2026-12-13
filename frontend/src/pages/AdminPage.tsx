@@ -71,8 +71,10 @@ export function AdminPage() {
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">Admin Studio</h1>
-          <p className="mt-1 text-sm text-[#A3A3A3]">
+          <h1 className="font-heading text-[26px] font-bold text-white sm:text-[28px]">
+            Admin Studio
+          </h1>
+          <p className="mt-1 text-[15px] text-[#A3A3A3]">
             Create, edit, delete events, and replenish available seats.
           </p>
         </div>
@@ -143,7 +145,7 @@ export function AdminPage() {
               ) : (
                 events.map((event) => (
                   <tr key={event.id} className="hover:bg-[#262626]">
-                    <td className="px-4 py-3.5 font-mono text-xs font-bold text-[#C6F135]">
+                    <td className="booking-number px-4 py-3.5 font-mono text-xs font-bold text-[#C6F135]">
                       {event.eventCode}
                     </td>
                     <td className="px-4 py-3.5">
@@ -154,14 +156,16 @@ export function AdminPage() {
                           className="h-10 w-14 shrink-0 rounded-lg border border-[#323232] object-cover"
                         />
                         <div>
-                          <p className="font-bold text-white">{event.name}</p>
-                          <p className="text-xs text-[#A3A3A3]">{event.venue}</p>
+                          <p className="font-heading font-bold text-white">{event.name}</p>
+                          <p className="text-[13px] text-[#A3A3A3]">{event.venue}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3.5 capitalize text-[#A3A3A3]">{event.category}</td>
-                    <td className="px-4 py-3.5 text-[#A3A3A3]">{formatEventDate(event.eventDate)}</td>
-                    <td className="px-4 py-3.5 font-bold text-white">
+                    <td className="px-4 py-3.5 text-[13px] text-[#A3A3A3] tabular-nums">
+                      {formatEventDate(event.eventDate)}
+                    </td>
+                    <td className="price px-4 py-3.5 font-heading font-bold text-white">
                       {formatCurrency(event.ticketPrice)}
                     </td>
                     <td className="px-4 py-3.5">

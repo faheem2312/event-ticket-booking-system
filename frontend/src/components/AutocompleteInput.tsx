@@ -104,7 +104,7 @@ export function AutocompleteInput({
             setActiveIndex(-1);
           }}
           onKeyDown={handleKeyDown}
-          className={`w-full rounded-xl border border-[#323232] bg-[#101010] py-2.5 pr-14 text-sm text-white placeholder:text-[#6B6B6B] focus:border-[#C6F135] focus:outline-none ${
+          className={`h-[44px] w-full rounded-xl border border-[#303030] bg-[#141414] py-2.5 pr-14 text-sm text-white placeholder:text-[#737373] transition focus:border-[#C6F135] focus:bg-[#101010] focus:outline-none ${
             icon ? 'pl-10' : 'pl-3.5'
           }`}
         />

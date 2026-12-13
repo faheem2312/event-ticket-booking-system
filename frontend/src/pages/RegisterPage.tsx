@@ -37,7 +37,7 @@ export function RegisterPage() {
             <Ticket className="h-6 w-6 stroke-[2.4]" />
           </div>
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white">
-            Join Vita<span className="text-[#C6F135]">.</span>
+            Join <span className="brand-wordmark text-3xl">Vita<span className="text-[#C6F135]">.</span></span>
           </h1>
           <p className="mt-1 text-sm text-[#A3A3A3]">
             Book concerts, festivals, sports, and theatre in seconds.
