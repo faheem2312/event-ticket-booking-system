@@ -17,6 +17,17 @@ app.use(
 app.use(express.json());
 
 /**
+ * Root metadata endpoint so uptime monitors probing / (GET or HEAD) receive 200.
+ */
+app.get('/', (_req: Request, res: Response) => {
+  res.status(200).json({
+    service: 'Vita Event Ticket Booking API',
+    status: 'ok',
+    health: '/api/health',
+  });
+});
+
+/**
  * Health check endpoint verifying API availability and PostgreSQL connectivity.
  */
 app.get('/api/health', async (_req: Request, res: Response) => {

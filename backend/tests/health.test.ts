@@ -7,6 +7,19 @@ describe('GET /api/health', () => {
     await prisma.$disconnect();
   });
 
+  it('returns 200 on GET / and HEAD / for root service probes', async () => {
+    const getRes = await request(app).get('/');
+    expect(getRes.status).toBe(200);
+    expect(getRes.body).toEqual({
+      service: 'Vita Event Ticket Booking API',
+      status: 'ok',
+      health: '/api/health',
+    });
+
+    const headRes = await request(app).head('/');
+    expect(headRes.status).toBe(200);
+  });
+
   it('returns 200 and reports connected PostgreSQL database', async () => {
     const response = await request(app).get('/api/health');
 

@@ -4,13 +4,13 @@
 
 - **Runner:** Jest (`jest --runInBand --coverage`) + Supertest
 - **Database:** Isolated PostgreSQL test database (`event_booking_test`)
-- **Result:** **4 test suites passed, 43 / 43 tests passed**
+- **Result:** **4 test suites passed, 44 / 44 tests passed**
 
 ### Suite Breakdown
 
 | Test Suite | Scope Covered | Status |
 |---|---|---|
-| `tests/health.test.ts` | Express bootstrap & PostgreSQL `SELECT 1` connectivity (`GET /api/health`) | Passed |
+| `tests/health.test.ts` | Express bootstrap, root `GET /` & `HEAD /` probe, & PostgreSQL `SELECT 1` connectivity (`GET /api/health`) | Passed |
 | `tests/auth.test.ts` | Registration (`201`, role lock `USER`, duplicate `409`, validation `400`), Login (`200`, `401`), `GET /api/auth/me` (`200`, `401`) | Passed |
 | `tests/events.test.ts` | Admin CRUD (`POST`, `PUT`, `DELETE`), unique `eventCode` (`409`), `imageUrl` validation (`400`), role guards (`403`/`401`), chronological upcoming events, multi-criteria search & query validation (`400`), `city`+`venue` filtering, and `GET /api/events/suggestions` autocomplete (cities, venues, and event names) | Passed |
 | `tests/bookings.test.ts` | Atomic booking & concurrent race-safety (`201`/`409`), ticket validation (`400`), past-event rejection (`400`), `totalPrice` snapshot, Admin `add-seats` (`200`/`403`/`400`/`404`), `GET /api/bookings/me`, owner-only cancel (`200`/`403`/`400`/`409`) | Passed |
@@ -21,9 +21,9 @@
 -----------------------|---------|----------|---------|---------|-------------------
 File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -----------------------|---------|----------|---------|---------|-------------------
-All files              |    92.8 |     67.1 |   96.66 |   93.48 |                   
- src                   |      95 |       50 |     100 |      95 |                   
-  app.ts               |      95 |       50 |     100 |      95 | 27                
+All files              |   92.83 |     67.1 |   96.72 |   93.52 |                   
+ src                   |   95.45 |       50 |     100 |   95.45 |                   
+  app.ts               |   95.45 |       50 |     100 |   95.45 | 38                
  src/config            |    92.3 |    44.44 |     100 |    92.3 |                   
   env.ts               |    90.9 |    44.44 |     100 |    90.9 | 9                 
   prisma.ts            |     100 |      100 |     100 |     100 |                   

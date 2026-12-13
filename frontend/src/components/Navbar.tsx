@@ -1,6 +1,5 @@
-import { Calendar, LogOut, Menu, ShieldCheck, Ticket, X } from 'lucide-react';
-import { VitaLogoMark } from './VitaLogoMark';
-import { useState } from 'react';
+import { Calendar, LogOut, Menu, ShieldCheck, Ticket, User, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -8,6 +7,27 @@ export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   if (!user) return null;
 
@@ -27,6 +47,7 @@ export function Navbar() {
 
   function handleLogout() {
     setMobileOpen(false);
+    setUserMenuOpen(false);
     logout();
     navigate('/login');
   }
@@ -39,10 +60,9 @@ export function Navbar() {
           <NavLink
             to="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-2.5 font-heading text-xl font-extrabold tracking-tight text-white"
+            className="flex items-center font-heading text-xl font-extrabold tracking-tight text-white"
           >
-            <VitaLogoMark size="sm" />
-            <span className="brand-wordmark text-2xl text-white">
+            <span className="brand-wordmark text-[28px] leading-none text-white">
               Vita<span className="text-[#C6F135]">.</span>
             </span>
           </NavLink>
@@ -69,29 +89,57 @@ export function Navbar() {
           )}
         </nav>
 
-        {/* Right: Desktop User Actions + Mobile Menu Toggle */}
+        {/* Right: Single Desktop User Menu + Mobile Menu Toggle */}
         <div className="flex items-center gap-2.5 justify-self-end">
-          <div className="hidden items-center gap-2 rounded-full border border-[#2D2D2D] bg-[#202020] px-3.5 py-1.5 text-xs md:flex">
-            <span className="max-w-[120px] truncate font-semibold text-white">{user.name}</span>
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
-                user.role === 'ADMIN'
-                  ? 'bg-[#C6F135]/20 text-[#C6F135]'
-                  : 'bg-[#22C55E]/20 text-[#22C55E]'
+          <div ref={userMenuRef} className="relative hidden md:block">
+            <button
+              type="button"
+              aria-label="Account menu"
+              aria-expanded={userMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setUserMenuOpen((prev) => !prev)}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition ${
+                userMenuOpen
+                  ? 'border-[#C6F135] bg-[#C6F135]/15 text-[#C6F135]'
+                  : 'border-[#2D2D2D] bg-[#1A1A1A] text-white hover:border-[#C6F135]/60 hover:text-[#C6F135]'
               }`}
             >
-              {user.role}
-            </span>
-          </div>
+              <User className="h-[18px] w-[18px]" />
+            </button>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="hidden items-center gap-1.5 rounded-full border border-[#2D2D2D] bg-[#202020] px-3.5 py-2 text-xs font-bold text-[#A3A3A3] transition hover:border-[#404040] hover:text-white md:inline-flex"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign out
-          </button>
+            {userMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 z-40 mt-2 w-60 rounded-2xl border border-[#303030] bg-[#181818] p-2 shadow-2xl shadow-black/70"
+              >
+                <div className="rounded-xl bg-[#121212] px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-sm font-bold text-white">{user.name}</p>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                        user.role === 'ADMIN'
+                          ? 'bg-[#C6F135]/20 text-[#C6F135]'
+                          : 'bg-[#22C55E]/20 text-[#22C55E]'
+                      }`}
+                    >
+                      {user.role}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-[#A3A3A3]">{user.email}</p>
+                </div>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleLogout}
+                  className="mt-1.5 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#E5E5E5] transition hover:bg-[#242424] hover:text-red-300"
+                >
+                  <LogOut className="h-4 w-4 text-[#A3A3A3]" />
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Mobile quick status + hamburger */}
           <span

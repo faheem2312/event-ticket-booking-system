@@ -116,7 +116,7 @@ npx prisma migrate deploy
 npm run test:coverage
 ```
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 43/43 tests passing, 92.8% statement coverage**).
+See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 44/44 tests passing, 92.83% statement coverage**).
 
 ---
 
@@ -124,6 +124,7 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites,
 
 | Method & Path | Access | Description |
 |---|---|---|
+| `GET /`, `HEAD /` | Public | Root service metadata probe |
 | `GET /api/health` | Public | API & PostgreSQL health check |
 | `POST /api/auth/register` | Public | Register a new `USER` account |
 | `POST /api/auth/login` | Public | Authenticate & receive JWT |
@@ -190,6 +191,7 @@ The backend container (`backend/Dockerfile`) automatically runs `prisma migrate 
 - **Step-by-step TDD Planning & Guardrails:** Planned the architecture incrementally (PostgreSQL schema, layered `routes -> controllers -> services -> Prisma`, centralized error handling) and enforced a strict **Red -> Green** commit cadence for every backend module (`health`, `auth`, `events`, `bookings`).
 - **Test Generation & Edge Cases:** Co-designed integration tests in Jest + Supertest covering concurrent booking oversell protection, `totalPrice` historical snapshots, past-event guards, double-cancellation prevention, and role-based access control (`401`/`403`).
 - **Frontend Implementation & Verification:** Scaffolded and iteratively refined the React + TypeScript + Tailwind SPA (`Vita` — Black & Neon Lime entertainment theme), verified production builds (`tsc -b && vite build`), and ran live browser walkthroughs against the running Express + PostgreSQL backend to confirm zero console errors and capture screenshots.
+- **Containerization & Cloud Deployment:** Built a multi-stage `backend/Dockerfile` (`node:22-slim`, Prisma client generation, `migrate deploy`, optional `SEED_ON_BOOT`), `docker-compose.yml`, and `render.yaml` blueprint alongside Vercel SPA rewrites (`frontend/vercel.json`) and comma-separated multi-origin CORS configuration.
 
 ### Reflection on Workflow Impact
 Using AI inside a disciplined TDD workflow accelerated boilerplate setup (Prisma schema, Zod schemas, Tailwind component structure) while keeping business logic strictly verified by failing-first integration tests. Working gradually—reviewing each step, checking TypeScript diagnostics in VS Code, and committing Red and Green phases manually—kept full ownership and clarity over every design decision, especially around transactional concurrency (`updateMany` with `seatsAvailable >= tickets`) and security defaults (preventing client-supplied `ADMIN` role escalation on registration).
