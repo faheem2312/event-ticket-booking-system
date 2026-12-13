@@ -50,10 +50,16 @@ export interface EventPayload {
 
 export interface EventSearchFilters {
   name?: string;
+  city?: string;
   venue?: string;
   category?: string;
   startDate?: string;
   endDate?: string;
   minPrice?: string;
   maxPrice?: string;
+}
+
+export interface EventSuggestions {
+  cities: string[];
+  venues: string[];
 }

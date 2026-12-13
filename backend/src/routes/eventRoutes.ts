@@ -4,6 +4,7 @@ import {
   addEventSeats,
   createEvent,
   deleteEvent,
+  getEventSuggestions,
   listEvents,
   searchEvents,
   updateEvent,
@@ -14,6 +15,7 @@ export const eventRouter = Router();
 
 eventRouter.use(authenticate);
 
+eventRouter.get('/suggestions', getEventSuggestions);
 eventRouter.get('/search', searchEvents);
 eventRouter.get('/', listEvents);
 eventRouter.post('/', requireAdmin, createEvent);

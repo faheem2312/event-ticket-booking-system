@@ -4,6 +4,7 @@ import {
   EventItem,
   EventPayload,
   EventSearchFilters,
+  EventSuggestions,
   User,
 } from '../types';
 
@@ -76,6 +77,14 @@ export const api = {
     });
     const qs = params.toString();
     return request<{ events: EventItem[] }>(qs ? `/events/search?${qs}` : '/events');
+  },
+
+  getEventSuggestions(q?: string, city?: string): Promise<EventSuggestions> {
+    const params = new URLSearchParams();
+    if (q && q.trim()) params.set('q', q.trim());
+    if (city && city.trim()) params.set('city', city.trim());
+    const qs = params.toString();
+    return request<EventSuggestions>(qs ? `/events/suggestions?${qs}` : '/events/suggestions');
   },
 
   createEvent(payload: EventPayload): Promise<{ event: EventItem }> {

@@ -29,12 +29,18 @@ const optionalDateParam = z.preprocess(
 
 const searchQuerySchema = z.object({
   name: z.string().trim().optional(),
+  city: z.string().trim().optional(),
   venue: z.string().trim().optional(),
   category: z.string().trim().optional(),
   startDate: optionalDateParam,
   endDate: optionalDateParam,
   minPrice: optionalNumberParam,
   maxPrice: optionalNumberParam,
+});
+
+const suggestionsQuerySchema = z.object({
+  q: z.string().trim().optional(),
+  city: z.string().trim().optional(),
 });
 
 export async function createEvent(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -102,6 +108,20 @@ export async function addEventSeats(
     const { seats } = addSeatsSchema.parse(req.body);
     const event = await eventService.addSeats(String(req.params.id), seats);
     res.status(200).json({ event });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getEventSuggestions(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const query = suggestionsQuerySchema.parse(req.query);
+    const suggestions = await eventService.getSuggestions(query);
+    res.status(200).json(suggestions);
   } catch (err) {
     next(err);
   }

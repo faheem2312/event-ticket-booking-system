@@ -29,12 +29,18 @@ export type UpdateEventInput = Partial<CreateEventInput>;
 
 export interface SearchEventsFilter {
   name?: string;
+  city?: string;
   venue?: string;
   category?: string;
   startDate?: Date;
   endDate?: Date;
   minPrice?: number;
   maxPrice?: number;
+}
+
+export interface EventSuggestionsResult {
+  cities: string[];
+  venues: string[];
 }
 
 /**
@@ -131,9 +137,18 @@ export class EventService {
     if (filter.name) {
       where.name = { contains: filter.name.trim(), mode: 'insensitive' };
     }
-    if (filter.venue) {
-      where.venue = { contains: filter.venue.trim(), mode: 'insensitive' };
+
+    const venueConditions: Prisma.EventWhereInput[] = [];
+    if (filter.city) {
+      venueConditions.push({ venue: { contains: filter.city.trim(), mode: 'insensitive' } });
     }
+    if (filter.venue) {
+      venueConditions.push({ venue: { contains: filter.venue.trim(), mode: 'insensitive' } });
+    }
+    if (venueConditions.length > 0) {
+      where.AND = venueConditions;
+    }
+
     if (filter.category) {
       where.category = { contains: filter.category.trim(), mode: 'insensitive' };
     }
@@ -217,6 +232,111 @@ export class EventService {
     });
 
     return toEventDto(updated);
+  }
+
+  /**
+   * Returns prefix, substring, and pg_trgm similarity-ranked city and venue suggestions.
+   */
+  async getSuggestions(params: { q?: string; city?: string }): Promise<EventSuggestionsResult> {
+    const query = params.q?.trim() ?? '';
+    const cityFilter = params.city?.trim() ?? '';
+    const likePattern = `%${query}%`;
+    const cityPattern = `%${cityFilter}%`;
+
+    const allVenueRows = await prisma.$queryRaw<Array<{ venue: string }>>`
+      SELECT DISTINCT venue
+      FROM events
+      ORDER BY venue ASC
+    `;
+
+    const distinctCities = Array.from(
+      new Set(
+        allVenueRows
+          .map((row) => {
+            const parts = row.venue.split(',');
+            return parts.length > 1 ? parts[parts.length - 1].trim() : '';
+          })
+          .filter(Boolean),
+      ),
+    ).sort((a, b) => a.localeCompare(b));
+
+    const rankByQuery = (items: string[], q: string): string[] => {
+      if (!q) return items.slice(0, 20);
+      const lower = q.toLowerCase();
+      return items
+        .slice()
+        .sort((a, b) => {
+          const aLower = a.toLowerCase();
+          const bLower = b.toLowerCase();
+          const aScore = aLower.startsWith(lower) ? 0 : aLower.includes(lower) ? 1 : 2;
+          const bScore = bLower.startsWith(lower) ? 0 : bLower.includes(lower) ? 1 : 2;
+          if (aScore !== bScore) return aScore - bScore;
+          return a.localeCompare(b);
+        })
+        .slice(0, 20);
+    };
+
+    const matchingCities = query
+      ? rankByQuery(
+          distinctCities.filter((c) => c.toLowerCase().includes(query.toLowerCase())),
+          query,
+        )
+      : distinctCities.slice(0, 20);
+
+    // Fallback fuzzy city match using pg_trgm similarity when no exact substring matches
+    let cities = matchingCities;
+    if (cities.length === 0 && query.length >= 3) {
+      const fuzzyCityRows = await prisma.$queryRaw<Array<{ city: string }>>`
+        SELECT DISTINCT trim(split_part(venue, ',', array_length(string_to_array(venue, ','), 1))) AS city
+        FROM events
+        WHERE position(',' in venue) > 0
+          AND similarity(trim(split_part(venue, ',', array_length(string_to_array(venue, ','), 1))), ${query}) > 0.25
+        ORDER BY city ASC
+        LIMIT 10
+      `;
+      cities = fuzzyCityRows.map((r) => r.city).filter(Boolean);
+    }
+
+    let venueRows: Array<{ venue: string }>;
+    if (!query && !cityFilter) {
+      venueRows = allVenueRows.slice(0, 20);
+    } else if (!query && cityFilter) {
+      venueRows = await prisma.$queryRaw<Array<{ venue: string }>>`
+        SELECT DISTINCT venue
+        FROM events
+        WHERE venue ILIKE ${cityPattern}
+        ORDER BY venue ASC
+        LIMIT 20
+      `;
+    } else if (cityFilter) {
+      venueRows = await prisma.$queryRaw<Array<{ venue: string }>>`
+        SELECT DISTINCT venue
+        FROM events
+        WHERE venue ILIKE ${cityPattern}
+          AND (
+            venue ILIKE ${likePattern}
+            OR (${query.length >= 3} AND similarity(venue, ${query}) > 0.2)
+          )
+        ORDER BY venue ASC
+        LIMIT 20
+      `;
+    } else {
+      venueRows = await prisma.$queryRaw<Array<{ venue: string }>>`
+        SELECT DISTINCT venue
+        FROM events
+        WHERE venue ILIKE ${likePattern}
+          OR (${query.length >= 3} AND similarity(venue, ${query}) > 0.2)
+        ORDER BY venue ASC
+        LIMIT 20
+      `;
+    }
+
+    const venues = rankByQuery(
+      venueRows.map((r) => r.venue),
+      query,
+    );
+
+    return { cities, venues };
   }
 }
 

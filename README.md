@@ -9,7 +9,7 @@ A full-stack **Event Ticket Booking System** (**Vita**) built using Test-Driven 
 ### User Features
 - **Authentication:** Secure JWT registration & login (`bcryptjs` password hashing, role-locked signup, and quick demo credential autofill).
 - **Upcoming Events Discovery:** Featured Drop spotlight, chronological event cards with date chips, `FAST FILLING` / `SOLD OUT` / `STARTED` indicators, and client-side sorting.
-- **Search & Quick Filtering:** Instant category quick-filter chips (`All Events`, `Concerts`, `Conferences`, `Sports`, `Theatre`) plus search by name, venue, date range, and price range.
+- **Search & Smart Autocomplete:** Instant category quick-filter chips (`All Events`, `Concerts`, `Conferences`, `Sports`, `Theatre`), live PostgreSQL `pg_trgm` **City** & **Venue** autocomplete dropdowns (city-scoped venue suggestions), plus name, date range, and price range filters.
 - **Atomic Ticket Booking:** Quick ticket quantity presets (`1`, `2`, `4`, `6`) and stepper inside a PostgreSQL transaction that prevents concurrent overselling and snapshots `totalPrice` at the time of booking.
 - **My Bookings & Cancellation:** Digital perforated e-ticket passes with `CONFIRMED` / `CANCELLED` status and two-step inline cancellation for eligible upcoming bookings to return seats to inventory.
 
@@ -104,7 +104,7 @@ npx prisma migrate deploy
 npm run test:coverage
 ```
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 37/37 tests passing, 93.07% statement coverage**).
+See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 41/41 tests passing, 92.42% statement coverage**).
 
 ---
 
@@ -117,7 +117,8 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites,
 | `POST /api/auth/login` | Public | Authenticate & receive JWT |
 | `GET /api/auth/me` | Protected | Get authenticated user profile |
 | `GET /api/events` | Protected | List upcoming events (`?includePast=true` optional) |
-| `GET /api/events/search` | Protected | Search by `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice` |
+| `GET /api/events/search` | Protected | Search by `name`, `city`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice` |
+| `GET /api/events/suggestions` | Protected | Live PostgreSQL `pg_trgm` city & venue autocomplete (`?q=...&city=...`) |
 | `POST /api/events` | Admin | Create an event (unique `eventCode`) |
 | `PUT /api/events/:id` | Admin | Update event details |
 | `DELETE /api/events/:id` | Admin | Delete an event |

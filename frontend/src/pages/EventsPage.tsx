@@ -1,5 +1,6 @@
 import {
   ArrowUpDown,
+  Building2,
   CalendarDays,
   CheckCircle2,
   MapPin,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
+import { AutocompleteInput } from '../components/AutocompleteInput';
 import { BookingModal } from '../components/BookingModal';
 import { EventCard } from '../components/EventCard';
 import { EventItem, EventSearchFilters } from '../types';
@@ -18,6 +20,7 @@ import { formatCurrency, formatEventDate, isEventStarted } from '../utils/format
 
 const INITIAL_FILTERS: EventSearchFilters = {
   name: '',
+  city: '',
   venue: '',
   category: '',
   startDate: '',
@@ -34,25 +37,13 @@ const QUICK_CATEGORIES = [
   { label: 'Theatre', value: 'theatre' },
 ];
 
-const METRO_CITIES = [
-  'All Cities',
-  'Mumbai',
-  'Delhi',
-  'Bengaluru',
-  'Hyderabad',
-  'Chennai',
-  'Kolkata',
-  'Pune',
-  'Ahmedabad',
-  'Jaipur',
-  'Kochi',
-];
-
 type SortOption = 'date-asc' | 'price-asc' | 'price-desc' | 'seats-desc';
 
 export function EventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
+  const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
+  const [venueSuggestions, setVenueSuggestions] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>('date-asc');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -78,6 +69,28 @@ export function EventsPage() {
     runFetch(INITIAL_FILTERS);
   }, [runFetch]);
 
+  // Debounced live city autocomplete from PostgreSQL pg_trgm endpoint
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      api
+        .getEventSuggestions(filters.city ?? '')
+        .then((res) => setCitySuggestions(res.cities))
+        .catch(() => setCitySuggestions([]));
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [filters.city]);
+
+  // Debounced live venue autocomplete, scoped by selected city when provided
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      api
+        .getEventSuggestions(filters.venue ?? '', filters.city ?? '')
+        .then((res) => setVenueSuggestions(res.venues))
+        .catch(() => setVenueSuggestions([]));
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [filters.venue, filters.city]);
+
   function handleSearch(e: FormEvent) {
     e.preventDefault();
     runFetch(filters);
@@ -89,9 +102,14 @@ export function EventsPage() {
     runFetch(updated);
   }
 
-  function handleCityChip(city: string) {
-    const nextVenue = city === 'All Cities' ? '' : city;
-    const updated = { ...filters, venue: nextVenue };
+  function handleCitySelect(cityValue: string) {
+    const updated = { ...filters, city: cityValue };
+    setFilters(updated);
+    runFetch(updated);
+  }
+
+  function handleVenueSelect(venueValue: string) {
+    const updated = { ...filters, venue: venueValue };
     setFilters(updated);
     runFetch(updated);
   }
@@ -126,9 +144,9 @@ export function EventsPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <section className="mb-7 overflow-hidden rounded-3xl border border-[#2C2C2C] bg-[#202020] shadow-xl">
+      <section className="mb-7 rounded-3xl border border-[#2C2C2C] bg-[#202020] shadow-xl">
         {spotlightEvent && (
-          <div className="relative overflow-hidden border-b border-[#2C2C2C] bg-gradient-to-r from-[#141414] via-[#1B1B1B] to-[#232B12] px-6 py-7 sm:px-8">
+          <div className="relative overflow-hidden rounded-t-3xl border-b border-[#2C2C2C] bg-gradient-to-r from-[#141414] via-[#1B1B1B] to-[#232B12] px-6 py-7 sm:px-8">
             <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#C6F135]/15 blur-3xl" />
 
             <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
@@ -176,7 +194,7 @@ export function EventsPage() {
         )}
 
         <form onSubmit={handleSearch} className="space-y-4 p-5 sm:p-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
             <input
               type="text"
               placeholder="Search events by name..."
@@ -184,13 +202,29 @@ export function EventsPage() {
               onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
               className="rounded-xl border border-[#323232] bg-[#101010] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6B6B6B] focus:border-[#C6F135] focus:outline-none"
             />
-            <input
-              type="text"
-              placeholder="Filter by venue or city..."
-              value={filters.venue ?? ''}
-              onChange={(e) => setFilters((f) => ({ ...f, venue: e.target.value }))}
-              className="rounded-xl border border-[#323232] bg-[#101010] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6B6B6B] focus:border-[#C6F135] focus:outline-none"
+
+            <AutocompleteInput
+              ariaLabel="City"
+              placeholder="City (e.g. Mumbai, Delhi...)"
+              value={filters.city ?? ''}
+              onChange={(val) => setFilters((f) => ({ ...f, city: val }))}
+              onSelect={handleCitySelect}
+              suggestions={citySuggestions}
+              icon={<MapPin className="h-4 w-4 text-[#C6F135]" />}
+              emptyText="No matching cities"
             />
+
+            <AutocompleteInput
+              ariaLabel="Venue"
+              placeholder="Venue (type to suggest...)"
+              value={filters.venue ?? ''}
+              onChange={(val) => setFilters((f) => ({ ...f, venue: val }))}
+              onSelect={handleVenueSelect}
+              suggestions={venueSuggestions}
+              icon={<Building2 className="h-4 w-4 text-[#C6F135]" />}
+              emptyText="No matching venues"
+            />
+
             <div className="relative flex items-center">
               <ArrowUpDown className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#A3A3A3]" />
               <select
@@ -290,59 +324,30 @@ export function EventsPage() {
             </div>
           )}
 
-          <div className="space-y-3 border-t border-[#2C2C2C] pt-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                {QUICK_CATEGORIES.map((cat) => {
-                  const active = (filters.category ?? '') === cat.value;
-                  return (
-                    <button
-                      key={cat.label}
-                      type="button"
-                      onClick={() => handleCategoryChip(cat.value)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                        active
-                          ? 'bg-[#C6F135] text-[#101010]'
-                          : 'border border-[#323232] bg-[#161616] text-[#A3A3A3] hover:border-[#C6F135]/60 hover:text-white'
-                      }`}
-                    >
-                      {cat.label}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-xs font-semibold text-[#A3A3A3]">
-                Showing <span className="font-extrabold text-white">{sortedEvents.length}</span>{' '}
-                event{sortedEvents.length === 1 ? '' : 's'}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
-                <MapPin className="h-3.5 w-3.5 text-[#C6F135]" />
-                Cities:
-              </span>
-              {METRO_CITIES.map((city) => {
-                const isAll = city === 'All Cities';
-                const active = isAll
-                  ? !(filters.venue ?? '').trim()
-                  : (filters.venue ?? '').trim().toLowerCase() === city.toLowerCase();
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2C2C2C] pt-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {QUICK_CATEGORIES.map((cat) => {
+                const active = (filters.category ?? '') === cat.value;
                 return (
                   <button
-                    key={city}
+                    key={cat.label}
                     type="button"
-                    onClick={() => handleCityChip(city)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                    onClick={() => handleCategoryChip(cat.value)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                       active
-                        ? 'border border-[#C6F135]/60 bg-[#C6F135]/15 text-[#C6F135]'
-                        : 'border border-[#2C2C2C] bg-[#161616] text-[#A3A3A3] hover:border-[#404040] hover:text-white'
+                        ? 'bg-[#C6F135] text-[#101010]'
+                        : 'border border-[#323232] bg-[#161616] text-[#A3A3A3] hover:border-[#C6F135]/60 hover:text-white'
                     }`}
                   >
-                    {city}
+                    {cat.label}
                   </button>
                 );
               })}
             </div>
+            <p className="text-xs font-semibold text-[#A3A3A3]">
+              Showing <span className="font-extrabold text-white">{sortedEvents.length}</span> event
+              {sortedEvents.length === 1 ? '' : 's'}
+            </p>
           </div>
         </form>
       </section>
@@ -382,7 +387,7 @@ export function EventsPage() {
         <div className="rounded-3xl border border-dashed border-[#333333] bg-[#202020] px-6 py-16 text-center">
           <p className="text-lg font-bold text-white">No events match your criteria</p>
           <p className="mt-1 text-sm text-[#A3A3A3]">
-            Try resetting your filters or exploring another category.
+            Try resetting your filters or exploring another city/category.
           </p>
         </div>
       ) : (
