@@ -139,7 +139,7 @@ export function AutocompleteInput({
         <ul
           role="listbox"
           aria-label={`${ariaLabel} suggestions`}
-          className="absolute z-40 mt-1.5 max-h-60 w-full overflow-auto rounded-2xl border border-[#323232] bg-[#181818] p-1.5 shadow-2xl"
+          className="dark-scrollbar absolute z-40 mt-1.5 max-h-60 w-full overflow-y-auto overflow-x-hidden rounded-2xl border border-[#323232] bg-[#181818] p-1.5 pr-1 shadow-2xl"
         >
           {suggestions.length === 0 ? (
             <li className="px-3 py-2 text-xs text-[#A3A3A3]">{emptyText}</li>

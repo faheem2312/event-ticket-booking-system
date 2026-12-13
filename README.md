@@ -104,7 +104,7 @@ npx prisma migrate deploy
 npm run test:coverage
 ```
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 41/41 tests passing, 92.42% statement coverage**).
+See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites, 43/43 tests passing, 92.74% statement coverage**).
 
 ---
 
@@ -130,6 +130,9 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full suite breakdown (**4 suites,
 ---
 
 ## Screenshots
+
+### Login & Registration (Live Concert Backdrop)
+![Vita Login with Concert Video Background](docs/screenshots/auth-login.png)
 
 ### Upcoming Events Dashboard & Search
 ![Upcoming Events Search Hero](docs/screenshots/events-search-hero.png)

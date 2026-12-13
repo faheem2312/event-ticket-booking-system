@@ -7,10 +7,10 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Ticket,
+  Users,
 } from 'lucide-react';
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { AutocompleteInput } from '../components/AutocompleteInput';
 import { BookingModal } from '../components/BookingModal';
@@ -67,6 +67,7 @@ function getSpotlightTagline(event: EventItem): string {
 export function EventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
+  const [nameSuggestions, setNameSuggestions] = useState<string[]>([]);
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [venueSuggestions, setVenueSuggestions] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>('date-asc');
@@ -75,8 +76,10 @@ export function EventsPage() {
   const [error, setError] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const lastFetchedNameRef = useRef('');
 
   const runFetch = useCallback(async (nextFilters: EventSearchFilters) => {
+    lastFetchedNameRef.current = (nextFilters.name ?? '').trim();
     setLoading(true);
     setError(null);
     try {
@@ -93,6 +96,25 @@ export function EventsPage() {
   useEffect(() => {
     runFetch(INITIAL_FILTERS);
   }, [runFetch]);
+
+  useEffect(() => {
+    const currentName = (filters.name ?? '').trim();
+    if (currentName === lastFetchedNameRef.current) return;
+    const timer = setTimeout(() => {
+      runFetch(filters);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [filters, runFetch]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      api
+        .getEventSuggestions(filters.name ?? '', filters.city ?? '')
+        .then((res) => setNameSuggestions(res.events))
+        .catch(() => setNameSuggestions([]));
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [filters.name, filters.city]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -119,20 +141,8 @@ export function EventsPage() {
     runFetch(filters);
   }
 
-  function handleCategoryChip(categoryValue: string) {
-    const updated = { ...filters, category: categoryValue };
-    setFilters(updated);
-    runFetch(updated);
-  }
-
-  function handleCitySelect(cityValue: string) {
-    const updated = { ...filters, city: cityValue };
-    setFilters(updated);
-    runFetch(updated);
-  }
-
-  function handleVenueSelect(venueValue: string) {
-    const updated = { ...filters, venue: venueValue };
+  function selectFilterField(key: 'name' | 'city' | 'venue' | 'category', value: string) {
+    const updated = { ...filters, [key]: value };
     setFilters(updated);
     runFetch(updated);
   }
@@ -173,19 +183,18 @@ export function EventsPage() {
           <img
             src={resolveEventImage(spotlightEvent)}
             alt={spotlightEvent.name}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-80"
           />
           {/* Layered depth overlays: dark readability on left, subtle lime accent on right */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101010]/95 via-[#101010]/70 to-[#101010]/35" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101010]/85 via-transparent to-[#101010]/35" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101010]/90 via-[#101010]/55 to-[#101010]/20" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101010]/80 via-transparent to-transparent" />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_88%_35%,rgba(198,241,53,0.16),transparent_48%)]" />
 
-          <div className="relative grid min-h-[272px] grid-cols-1 gap-6 p-6 sm:p-10 lg:grid-cols-[65fr_35fr] lg:items-end lg:gap-8 lg:p-11">
+          <div className="relative grid min-h-[272px] grid-cols-1 gap-6 p-6 sm:p-9 lg:grid-cols-[65fr_35fr] lg:items-end lg:gap-8 lg:p-10">
             {/* 65%: Event Story, Title & Metadata Chips */}
             <div className="flex flex-col justify-between space-y-5">
               <div className="space-y-2.5">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#C6F135] backdrop-blur-md">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center rounded-full border border-[#C6F135]/40 bg-black/65 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#C6F135] backdrop-blur-md">
                   Featured Event
                 </span>
 
@@ -227,7 +236,7 @@ export function EventsPage() {
                 </div>
 
                 <p className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#22C55E] tabular-nums">
-                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
+                  <Users className="h-4 w-4 text-[#22C55E]" />
                   {spotlightEvent.seatsAvailable} seats available
                 </p>
               </div>
@@ -249,20 +258,23 @@ export function EventsPage() {
       <section className="mb-10 rounded-3xl border border-[#303030] bg-[#202020] p-5 shadow-xl shadow-black/40 sm:p-6">
         <form onSubmit={handleSearch} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-            <input
-              type="text"
-              placeholder="Search events by name..."
+            <AutocompleteInput
+              ariaLabel="Event name"
+              placeholder="Search events"
               value={filters.name ?? ''}
-              onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
-              className="h-[44px] rounded-xl border border-[#303030] bg-[#141414] px-3.5 text-sm text-white placeholder:text-[#737373] transition focus:border-[#C6F135] focus:bg-[#101010] focus:outline-none"
+              onChange={(val) => setFilters((f) => ({ ...f, name: val }))}
+              onSelect={(val) => selectFilterField('name', val)}
+              suggestions={nameSuggestions}
+              icon={<Search className="h-4 w-4 text-[#C6F135]" />}
+              emptyText="No matching events"
             />
 
             <AutocompleteInput
               ariaLabel="City"
-              placeholder="City (e.g. Mumbai, Delhi...)"
+              placeholder="City"
               value={filters.city ?? ''}
               onChange={(val) => setFilters((f) => ({ ...f, city: val }))}
-              onSelect={handleCitySelect}
+              onSelect={(val) => selectFilterField('city', val)}
               suggestions={citySuggestions}
               icon={<MapPin className="h-4 w-4 text-[#C6F135]" />}
               emptyText="No matching cities"
@@ -270,10 +282,10 @@ export function EventsPage() {
 
             <AutocompleteInput
               ariaLabel="Venue"
-              placeholder="Venue (type to suggest...)"
+              placeholder="Venue"
               value={filters.venue ?? ''}
               onChange={(val) => setFilters((f) => ({ ...f, venue: val }))}
-              onSelect={handleVenueSelect}
+              onSelect={(val) => selectFilterField('venue', val)}
               suggestions={venueSuggestions}
               icon={<Building2 className="h-4 w-4 text-[#C6F135]" />}
               emptyText="No matching venues"
@@ -328,28 +340,26 @@ export function EventsPage() {
 
           {showAdvanced && (
             <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#303030] bg-[#141414] p-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
-                  From Date
-                </label>
-                <input
-                  type="date"
-                  value={filters.startDate ?? ''}
-                  onChange={(e) => setFilters((f) => ({ ...f, startDate: e.target.value }))}
-                  className="mt-1.5 h-[42px] w-full rounded-xl border border-[#303030] bg-[#101010] px-3 text-sm text-white focus:border-[#C6F135] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
-                  To Date
-                </label>
-                <input
-                  type="date"
-                  value={filters.endDate ?? ''}
-                  onChange={(e) => setFilters((f) => ({ ...f, endDate: e.target.value }))}
-                  className="mt-1.5 h-[42px] w-full rounded-xl border border-[#303030] bg-[#101010] px-3 text-sm text-white focus:border-[#C6F135] focus:outline-none"
-                />
-              </div>
+              {([
+                { label: 'From Date', key: 'startDate' },
+                { label: 'To Date', key: 'endDate' },
+              ] as const).map(({ label, key }) => (
+                <div key={key}>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
+                    {label}
+                  </label>
+                  <div className="relative mt-1.5">
+                    <input
+                      type="date"
+                      aria-label={label}
+                      value={filters[key] ?? ''}
+                      onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
+                      className="date-input-lime h-[42px] w-full rounded-xl border border-[#303030] bg-[#101010] px-3 text-sm text-white focus:border-[#C6F135] focus:outline-none"
+                    />
+                    <CalendarDays className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C6F135]" />
+                  </div>
+                </div>
+              ))}
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                   Min Price (₹)
@@ -379,15 +389,16 @@ export function EventsPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2E2E2E] pt-3.5">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col items-center gap-3 border-t border-[#2E2E2E] pt-3.5 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+            <div className="hidden md:block" aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-center gap-2">
               {QUICK_CATEGORIES.map((cat) => {
                 const active = (filters.category ?? '') === cat.value;
                 return (
                   <button
                     key={cat.label}
                     type="button"
-                    onClick={() => handleCategoryChip(cat.value)}
+                    onClick={() => selectFilterField('category', cat.value)}
                     className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                       active
                         ? 'border-[#C6F135]/50 bg-[#C6F135]/15 text-[#C6F135]'
@@ -399,7 +410,7 @@ export function EventsPage() {
                 );
               })}
             </div>
-            <p className="text-xs font-semibold text-[#A3A3A3]">
+            <p className="text-xs font-semibold text-[#A3A3A3] md:justify-self-end">
               Showing <span className="font-extrabold text-white">{sortedEvents.length}</span> event
               {sortedEvents.length === 1 ? '' : 's'}
             </p>

@@ -43,6 +43,7 @@ export interface SearchEventsFilter {
 export interface EventSuggestionsResult {
   cities: string[];
   venues: string[];
+  events: string[];
 }
 
 /**
@@ -302,46 +303,45 @@ export class EventService {
       cities = fuzzyCityRows.map((r) => r.city).filter(Boolean);
     }
 
-    let venueRows: Array<{ venue: string }>;
-    if (!query && !cityFilter) {
-      venueRows = allVenueRows.slice(0, 20);
-    } else if (!query && cityFilter) {
-      venueRows = await prisma.$queryRaw<Array<{ venue: string }>>`
-        SELECT DISTINCT venue
-        FROM events
-        WHERE venue ILIKE ${cityPattern}
-        ORDER BY venue ASC
-        LIMIT 20
-      `;
-    } else if (cityFilter) {
-      venueRows = await prisma.$queryRaw<Array<{ venue: string }>>`
-        SELECT DISTINCT venue
-        FROM events
-        WHERE venue ILIKE ${cityPattern}
-          AND (
-            venue ILIKE ${likePattern}
-            OR (${query.length >= 3} AND similarity(venue, ${query}) > 0.2)
-          )
-        ORDER BY venue ASC
-        LIMIT 20
-      `;
-    } else {
-      venueRows = await prisma.$queryRaw<Array<{ venue: string }>>`
-        SELECT DISTINCT venue
-        FROM events
-        WHERE venue ILIKE ${likePattern}
-          OR (${query.length >= 3} AND similarity(venue, ${query}) > 0.2)
-        ORDER BY venue ASC
-        LIMIT 20
-      `;
-    }
+    const [rawVenues, rawEvents] = await Promise.all([
+      !query && !cityFilter
+        ? Promise.resolve(allVenueRows.slice(0, 20).map((r) => r.venue))
+        : this.querySuggestionField('venue', query, cityFilter),
+      this.querySuggestionField('name', query, cityFilter),
+    ]);
 
-    const venues = rankByQuery(
-      venueRows.map((r) => r.venue),
-      query,
+    return {
+      cities,
+      venues: rankByQuery(rawVenues, query),
+      events: rankByQuery(rawEvents, query),
+    };
+  }
+
+  /**
+   * Queries distinct matching event or venue strings scoped optionally by city and pg_trgm similarity.
+   */
+  private async querySuggestionField(
+    column: 'venue' | 'name',
+    query: string,
+    cityFilter: string,
+  ): Promise<string[]> {
+    const col = Prisma.raw(column);
+    const likePattern = `%${query}%`;
+    const cityPattern = `%${cityFilter}%`;
+
+    const whereClause =
+      cityFilter && query
+        ? Prisma.sql`WHERE venue ILIKE ${cityPattern} AND (${col} ILIKE ${likePattern} OR (${query.length >= 3} AND similarity(${col}, ${query}) > 0.2))`
+        : cityFilter
+          ? Prisma.sql`WHERE venue ILIKE ${cityPattern}`
+          : query
+            ? Prisma.sql`WHERE ${col} ILIKE ${likePattern} OR (${query.length >= 3} AND similarity(${col}, ${query}) > 0.2)`
+            : Prisma.empty;
+
+    const rows = await prisma.$queryRaw<Array<{ value: string }>>(
+      Prisma.sql`SELECT DISTINCT ${col} AS value FROM events ${whereClause} ORDER BY value ASC LIMIT 20`,
     );
-
-    return { cities, venues };
+    return rows.map((r) => r.value);
   }
 }
 

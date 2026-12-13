@@ -64,4 +64,5 @@ export interface EventSearchFilters {
 export interface EventSuggestions {
   cities: string[];
   venues: string[];
+  events: string[];
 }

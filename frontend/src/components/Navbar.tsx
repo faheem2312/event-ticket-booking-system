@@ -1,4 +1,5 @@
 import { Calendar, LogOut, Menu, ShieldCheck, Ticket, X } from 'lucide-react';
+import { VitaLogoMark } from './VitaLogoMark';
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -40,9 +41,7 @@ export function Navbar() {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-2.5 font-heading text-xl font-extrabold tracking-tight text-white"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C6F135] text-[#101010] shadow-lg shadow-[#C6F135]/20">
-              <Ticket className="h-5 w-5 stroke-[2.4]" />
-            </span>
+            <VitaLogoMark size="sm" />
             <span className="brand-wordmark text-2xl text-white">
               Vita<span className="text-[#C6F135]">.</span>
             </span>

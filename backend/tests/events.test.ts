@@ -392,6 +392,22 @@ describe('Events API (/api/events)', () => {
       expect(res.status).toBe(200);
       expect(res.body.venues).toEqual(['Phoenix Courtyard, Bengaluru']);
     });
+
+    it('returns matching event name suggestions scoped cleanly by query and city', async () => {
+      const byQuery = await request(app)
+        .get('/api/events/suggestions?q=night')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(byQuery.status).toBe(200);
+      expect(byQuery.body.events).toEqual(['Indie Night', 'Opera Night', 'Synth Night']);
+
+      const byCity = await request(app)
+        .get('/api/events/suggestions?city=Mumbai&q=night')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(byCity.status).toBe(200);
+      expect(byCity.body.events).toEqual(['Opera Night']);
+    });
   });
 
   describe('PUT /api/events/:id', () => {
