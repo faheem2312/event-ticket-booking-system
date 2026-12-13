@@ -11,6 +11,7 @@ export interface EventDto {
   eventDate: Date;
   ticketPrice: number;
   seatsAvailable: number;
+  imageUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,6 +24,7 @@ export interface CreateEventInput {
   eventDate: Date;
   ticketPrice: number;
   seatsAvailable: number;
+  imageUrl?: string | null;
 }
 
 export type UpdateEventInput = Partial<CreateEventInput>;
@@ -56,6 +58,7 @@ export function toEventDto(event: Event): EventDto {
     eventDate: event.eventDate,
     ticketPrice: Number(event.ticketPrice),
     seatsAvailable: event.seatsAvailable,
+    imageUrl: event.imageUrl ?? null,
     createdAt: event.createdAt,
     updatedAt: event.updatedAt,
   };
@@ -90,6 +93,7 @@ export class EventService {
         eventDate: input.eventDate,
         ticketPrice: new Prisma.Decimal(input.ticketPrice),
         seatsAvailable: input.seatsAvailable,
+        imageUrl: input.imageUrl?.trim() || null,
       },
     });
 
@@ -199,6 +203,7 @@ export class EventService {
           ? { ticketPrice: new Prisma.Decimal(input.ticketPrice) }
           : {}),
         ...(input.seatsAvailable !== undefined ? { seatsAvailable: input.seatsAvailable } : {}),
+        ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl?.trim() || null } : {}),
       },
     });
 

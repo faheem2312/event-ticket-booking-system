@@ -54,6 +54,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(7, 20),
       ticketPrice: 1299,
       seatsAvailable: 140,
+      imageUrl: '/images/events/concert-synthwave.jpg',
     },
     {
       eventCode: 'CONF-2027-02',
@@ -63,6 +64,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(14, 10),
       ticketPrice: 2499,
       seatsAvailable: 85,
+      imageUrl: '/images/events/conference-craft.jpg',
     },
     {
       eventCode: 'SPRT-2027-03',
@@ -72,6 +74,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(21, 18),
       ticketPrice: 850,
       seatsAvailable: 8,
+      imageUrl: '/images/events/sports-football.jpg',
     },
     {
       eventCode: 'THTR-2027-04',
@@ -81,6 +84,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(10, 19),
       ticketPrice: 650,
       seatsAvailable: 42,
+      imageUrl: '/images/events/theatre-opera.jpg',
     },
     {
       eventCode: 'CONC-2027-05',
@@ -90,6 +94,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(5, 21),
       ticketPrice: 999,
       seatsAvailable: 0,
+      imageUrl: '/images/events/concert-acoustic.jpg',
     },
     {
       eventCode: 'CONC-2027-06',
@@ -99,6 +104,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(8, 20),
       ticketPrice: 1999,
       seatsAvailable: 180,
+      imageUrl: '/images/events/concert-arena-tour.jpg',
     },
     {
       eventCode: 'THTR-2027-07',
@@ -108,6 +114,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(6, 21),
       ticketPrice: 799,
       seatsAvailable: 12,
+      imageUrl: '/images/events/theatre-comedy.jpg',
     },
     {
       eventCode: 'CONC-2027-08',
@@ -117,6 +124,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(11, 19),
       ticketPrice: 1499,
       seatsAvailable: 240,
+      imageUrl: '/images/events/concert-capital-bass.jpg',
     },
     {
       eventCode: 'CONF-2027-09',
@@ -126,6 +134,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(16, 9),
       ticketPrice: 2999,
       seatsAvailable: 95,
+      imageUrl: '/images/events/conference-ai.jpg',
     },
     {
       eventCode: 'CONF-2027-10',
@@ -135,6 +144,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(12, 10),
       ticketPrice: 2199,
       seatsAvailable: 110,
+      imageUrl: '/images/events/conference-bengaluru.jpg',
     },
     {
       eventCode: 'CONC-2027-11',
@@ -144,6 +154,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(9, 20),
       ticketPrice: 1199,
       seatsAvailable: 9,
+      imageUrl: '/images/events/concert-indie-rock.jpg',
     },
     {
       eventCode: 'SPRT-2027-12',
@@ -153,6 +164,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(13, 19),
       ticketPrice: 699,
       seatsAvailable: 65,
+      imageUrl: '/images/events/sports-kabaddi.jpg',
     },
     {
       eventCode: 'CONC-2027-13',
@@ -162,6 +174,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(15, 19),
       ticketPrice: 899,
       seatsAvailable: 75,
+      imageUrl: '/images/events/concert-carnatic-fusion.jpg',
     },
     {
       eventCode: 'SPRT-2027-14',
@@ -171,6 +184,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(18, 19),
       ticketPrice: 1250,
       seatsAvailable: 320,
+      imageUrl: '/images/events/sports-cricket.jpg',
     },
     {
       eventCode: 'THTR-2027-15',
@@ -180,6 +194,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(17, 18),
       ticketPrice: 599,
       seatsAvailable: 48,
+      imageUrl: '/images/events/theatre-jaipur-heritage.jpg',
     },
     {
       eventCode: 'CONC-2027-16',
@@ -189,6 +204,7 @@ async function main(): Promise<void> {
       eventDate: daysFromNow(19, 18),
       ticketPrice: 950,
       seatsAvailable: 55,
+      imageUrl: '/images/events/concert-backwater-kochi.jpg',
     },
   ];
 
@@ -200,13 +216,14 @@ async function main(): Promise<void> {
         venue: item.venue,
         category: item.category,
         ticketPrice: item.ticketPrice,
+        imageUrl: item.imageUrl,
       },
       create: item,
     });
   }
 
   console.log(
-    `Seeded admin (${admin.email}), demo user (${demoUser.email}), and ${sampleEvents.length} sample events across 10 metro cities.`,
+    `Seeded admin (${admin.email}), demo user (${demoUser.email}), and ${sampleEvents.length} sample events with artwork.`,
   );
 }
 

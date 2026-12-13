@@ -2,6 +2,17 @@ import { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { eventService } from '../services/eventService';
 
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) => val === '' || val.startsWith('/') || /^https?:\/\/.+/i.test(val),
+    { message: 'imageUrl must be a valid http(s) URL or relative path starting with /' },
+  )
+  .transform((val) => (val === '' ? null : val))
+  .nullable()
+  .optional();
+
 const createEventSchema = z.object({
   eventCode: z.string().trim().min(1, 'Event code is required').max(50),
   name: z.string().trim().min(1, 'Event name is required').max(150),
@@ -10,6 +21,7 @@ const createEventSchema = z.object({
   eventDate: z.coerce.date({ invalid_type_error: 'Valid eventDate is required' }),
   ticketPrice: z.number().finite().min(0, 'Ticket price must be non-negative'),
   seatsAvailable: z.number().int('Seats available must be a whole number').min(0),
+  imageUrl: imageUrlSchema,
 });
 
 const updateEventSchema = createEventSchema.partial().refine(

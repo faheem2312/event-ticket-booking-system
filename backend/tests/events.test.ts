@@ -41,6 +41,7 @@ describe('Events API (/api/events)', () => {
         eventDate: futureDate(15),
         ticketPrice: 149.5,
         seatsAvailable: 200,
+        imageUrl: '/images/events/conference-craft.jpg',
       };
 
       const response = await request(app)
@@ -57,7 +58,26 @@ describe('Events API (/api/events)', () => {
         category: 'conference',
         ticketPrice: 149.5,
         seatsAvailable: 200,
+        imageUrl: '/images/events/conference-craft.jpg',
       });
+    });
+
+    it('rejects invalid imageUrl values with 400', async () => {
+      const response = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: 'BAD-IMG-01',
+          name: 'Bad Image Event',
+          venue: 'Main Hall, Pune',
+          category: 'concert',
+          eventDate: futureDate(10),
+          ticketPrice: 50,
+          seatsAvailable: 20,
+          imageUrl: 'not-a-valid-url',
+        });
+
+      expect(response.status).toBe(400);
     });
 
     it('rejects duplicate event codes with 409', async () => {

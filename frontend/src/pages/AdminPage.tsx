@@ -2,6 +2,7 @@ import { Armchair, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
 import { AddSeatsModal } from '../components/AddSeatsModal';
+import { resolveEventImage } from '../components/EventCard';
 import { EventFormModal } from '../components/EventFormModal';
 import { EventItem, EventPayload } from '../types';
 import { formatCurrency, formatEventDate, isEventStarted } from '../utils/format';
@@ -146,8 +147,17 @@ export function AdminPage() {
                       {event.eventCode}
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="font-bold text-white">{event.name}</p>
-                      <p className="text-xs text-[#A3A3A3]">{event.venue}</p>
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={resolveEventImage(event)}
+                          alt={event.name}
+                          className="h-10 w-14 shrink-0 rounded-lg border border-[#323232] object-cover"
+                        />
+                        <div>
+                          <p className="font-bold text-white">{event.name}</p>
+                          <p className="text-xs text-[#A3A3A3]">{event.venue}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 capitalize text-[#A3A3A3]">{event.category}</td>
                     <td className="px-4 py-3.5 text-[#A3A3A3]">{formatEventDate(event.eventDate)}</td>

@@ -14,7 +14,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
 import { AutocompleteInput } from '../components/AutocompleteInput';
 import { BookingModal } from '../components/BookingModal';
-import { EventCard } from '../components/EventCard';
+import { EventCard, resolveEventImage } from '../components/EventCard';
 import { EventItem, EventSearchFilters } from '../types';
 import { formatCurrency, formatEventDate, isEventStarted } from '../utils/format';
 
@@ -146,8 +146,14 @@ export function EventsPage() {
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <section className="mb-7 rounded-3xl border border-[#2C2C2C] bg-[#202020] shadow-xl">
         {spotlightEvent && (
-          <div className="relative overflow-hidden rounded-t-3xl border-b border-[#2C2C2C] bg-gradient-to-r from-[#141414] via-[#1B1B1B] to-[#232B12] px-6 py-7 sm:px-8">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#C6F135]/15 blur-3xl" />
+          <div className="relative overflow-hidden rounded-t-3xl border-b border-[#2C2C2C] bg-[#141414] px-6 py-7 sm:px-8">
+            <img
+              src={resolveEventImage(spotlightEvent)}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101010] via-[#101010]/90 to-[#182208]/75" />
 
             <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
               <div className="space-y-2">

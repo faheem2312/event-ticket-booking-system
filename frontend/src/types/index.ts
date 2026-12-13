@@ -18,6 +18,7 @@ export interface EventItem {
   eventDate: string;
   ticketPrice: number;
   seatsAvailable: number;
+  imageUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -46,6 +47,7 @@ export interface EventPayload {
   eventDate: string;
   ticketPrice: number;
   seatsAvailable: number;
+  imageUrl?: string | null;
 }
 
 export interface EventSearchFilters {

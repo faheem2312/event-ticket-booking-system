@@ -27,6 +27,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
   const [seatsAvailable, setSeatsAvailable] = useState(
     initialEvent ? String(initialEvent.seatsAvailable) : '100',
   );
+  const [imageUrl, setImageUrl] = useState(initialEvent?.imageUrl ?? '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +44,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
         eventDate: new Date(eventDate).toISOString(),
         ticketPrice: Number(ticketPrice),
         seatsAvailable: parseInt(seatsAvailable, 10),
+        imageUrl: imageUrl.trim() || null,
       });
       onClose();
     } catch (err) {
@@ -165,6 +167,19 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
               value={seatsAvailable}
               onChange={(e) => setSeatsAvailable(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-[#323232] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#C6F135] focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">
+              Poster Image URL (optional)
+            </label>
+            <input
+              type="text"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="/images/events/concert-synthwave.jpg or https://..."
+              className="mt-1.5 w-full rounded-xl border border-[#323232] bg-[#101010] px-3 py-2 text-sm text-white placeholder:text-[#6B6B6B] focus:border-[#C6F135] focus:outline-none"
             />
           </div>
 
